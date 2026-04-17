@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Paleta de marca principal ── */
+  --color-brand-50:  #fef4ed;
+  --color-brand-100: #fde2ca;
+  --color-brand-200: #f9c49a;
+  --color-brand-300: #f4a06a;
+  --color-brand-400: #ef7c40;
+  --color-brand-500: #F26430;  /* Naranja brillante  */
+  --color-brand-600: #D94625;  /* Rojo-naranja oscuro */
+  --color-brand-700: #732C02;  /* Café oscuro         */
+  --color-brand-800: #5a2001;
+  --color-brand-900: #3d1500;
+  --color-brand-950: #0D0D0D;  /* Negro               */
+
+  /* ── Acento oliva ── */
+  --color-olive-300: #c0ac04;
+  --color-olive-400: #a89404;
+  --color-olive-500: #8C8303;
+  --color-olive-600: #6f6602;
+}

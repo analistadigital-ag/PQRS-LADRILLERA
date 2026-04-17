@@ -1,0 +1,452 @@
+<!-- bg-gradient-to-br from-[#F56C23] to-[#D94625] -->
+<div class="min-h-screen py-8 px-4 bg-linear-to-r from-orange-400 to-orange-300">
+
+<button onclick="location.href='https://ambientescasablanca.com.co/'"
+  class="fixed top-10 left-4 z-49 flex items-center justify-center w-14 h-14 bg-amber-400 text-amber-900 rounded-full shadow-lg hover:bg-amber-500 hover:scale-105 active:scale-95 transition-all duration-200 ease-in-out">
+  <i class="fa-solid fa-arrow-left text-2xl"></i>
+</button>
+  <div class="max-w-225 mx-auto">
+
+
+    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden transform transition-all duration-300 hover:shadow-3xl">
+
+      <div class="bg-gradient-to-r from-[#F26430] to-[#732C02] p-8 relative overflow-hidden">
+
+        <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-2xl -translate-y-1/2 translate-x-1/2"></div>
+        <div class="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-2xl translate-y-1/2 -translate-x-1/2"></div>
+
+        <div class="relative z-10">
+          <div class="flex items-center justify-between">
+            <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight">PQRSF Ambientes Casa Blanca</h2>
+            <img src="assets/logo.svg" alt="Logo AmbientesCasablanca" class="absolute right-0 w-20 h-20 md:w-40 md:h-40" />
+          </div>
+          <p class="text-white/90 text-sm mt-3">
+            Peticiones, Quejas, Reclamos, Sugerencias y Felicitaciones
+          </p>
+
+          <div class="mt-6 bg-[#FED141]/20 backdrop-blur-sm rounded-xl p-4 border border-[#FED141]/30">
+            <div class="flex items-start gap-3">
+              <i class="fa-solid fa-circle-info text-[#FED141] text-lg mt-0.5"></i>
+              <p class="text-sm text-[#fff]">
+                <strong>Nota:</strong> Todos los campos marcados con (<span class="text-white mx-2 font-bold">*</span>)
+                son obligatorios. Su solicitud será respondida en un plazo de hasta 15
+                días hábiles, según nuestra política.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <form [formGroup]="pqrsForm" (ngSubmit)="onSubmit()" class="p-6 md:p-8 space-y-6">
+
+
+        <div class="space-y-5">
+          <div class="flex items-center gap-2 pb-2 border-b border-gray-200">
+            <i class="fa-solid fa-user-circle text-[#F26430]"></i>
+            <h3 class="text-lg font-semibold text-gray-800">Información Personal</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+            <div class="group">
+              <label class="block text-sm font-semibold text-[#F26430] mb-2">
+                Nombres <span class="text-[#F26430]">*</span>
+              </label>
+              <div class="relative">
+                <span
+                  class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#F26430] transition-colors">
+                  <i class="fa-solid fa-user"></i>
+                </span>
+                <input type="text" formControlName="nombres" placeholder="Ingrese sus nombres"
+                  class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#F26430] focus:border-[#F26430] transition-all duration-200 outline-none hover:border-gray-400" />
+              </div>
+              <div *ngIf="hasError('nombres')" class="flex items-center gap-1 text-red-600 text-sm mt-1.5 animate-pulse">
+                <i class="fa-solid fa-circle-exclamation text-xs"></i>
+                {{ getErrorMessage("nombres") }}
+              </div>
+            </div>
+
+            <div class="group">
+              <label class="block text-sm font-semibold text-[#F26430] mb-2">
+                Apellidos <span class="text-[#F26430]">*</span>
+              </label>
+              <div class="relative">
+                <span
+                  class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#F26430] transition-colors">
+                  <i class="fa-solid fa-user"></i>
+                </span>
+                <input type="text" formControlName="apellidos" placeholder="Ingrese sus apellidos"
+                  class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#F26430] focus:border-[#F26430] transition-all duration-200 outline-none hover:border-gray-400" />
+              </div>
+              <div *ngIf="hasError('apellidos')"
+                class="flex items-center gap-1 text-red-600 text-sm mt-1.5 animate-pulse">
+                <i class="fa-solid fa-circle-exclamation text-xs"></i>
+                {{ getErrorMessage("apellidos") }}
+              </div>
+            </div>
+
+
+            <div class="group">
+              <label class="block text-sm font-semibold text-[#F26430] mb-2">
+                Tipo de Documento <span class="text-[#F26430]">*</span>
+              </label>
+              <div class="relative">
+                <span
+                  class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#F26430] transition-colors">
+                  <i class="fa-solid fa-id-card"></i>
+                </span>
+                <select formControlName="tipoDocumento"
+                  class="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#F26430] focus:border-[#F26430] transition-all duration-200 outline-none hover:border-gray-400 appearance-none bg-white cursor-pointer">
+                  <option value="">Seleccione una opción</option>
+                  <option *ngFor="let tipoDocumento of tiposDocumento" [value]="tipoDocumento.id">
+                    {{ tipoDocumento.nombre }}
+                  </option>
+                </select>
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                  <i class="fa-solid fa-chevron-down text-sm"></i>
+                </span>
+              </div>
+              <div *ngIf="hasError('tipoDocumento')"
+                class="flex items-center gap-1 text-red-600 text-sm mt-1.5 animate-pulse">
+                <i class="fa-solid fa-circle-exclamation text-xs"></i>
+                {{ getErrorMessage("tipoDocumento") }}
+              </div>
+            </div>
+
+
+            <div class="group">
+              <label class="block text-sm font-semibold text-[#F26430] mb-2">
+                Número de Documento <span class="text-[#F26430]">*</span>
+              </label>
+              <div class="relative">
+                <span
+                  class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#F26430] transition-colors">
+                  <i class="fa-solid fa-hashtag"></i>
+                </span>
+                <input type="text" formControlName="numeroDocumento" placeholder="Su número de documento"
+                  class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#F26430] focus:border-[#F26430] transition-all duration-200 outline-none hover:border-gray-400" />
+              </div>
+              <div *ngIf="hasError('numeroDocumento')"
+                class="flex items-center gap-1 text-red-600 text-sm mt-1.5 animate-pulse">
+                <i class="fa-solid fa-circle-exclamation text-xs"></i>
+                {{ getErrorMessage("numeroDocumento") }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="space-y-5">
+          <div class="flex items-center gap-2 pb-2 border-b border-gray-200">
+            <i class="fa-solid fa-address-book text-[#F26430]"></i>
+            <h3 class="text-lg font-semibold text-gray-800">Información de Contacto</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="group">
+              <label class="block text-sm font-semibold text-[#F26430] mb-2">
+                Correo Electrónico <span class="text-[#F26430]">*</span>
+              </label>
+              <div class="relative">
+                <span
+                  class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#F26430] transition-colors">
+                  <i class="fa-solid fa-envelope"></i>
+                </span>
+                <input type="email" formControlName="correo" placeholder="correo@ejemplo.com"
+                  class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#F26430] focus:border-[#F26430] transition-all duration-200 outline-none hover:border-gray-400" />
+              </div>
+              <div *ngIf="hasError('correo')" class="flex items-center gap-1 text-red-600 text-sm mt-1.5 animate-pulse">
+                <i class="fa-solid fa-circle-exclamation text-xs"></i>
+                {{ getErrorMessage("correo") }}
+              </div>
+            </div>
+
+
+            <div class="group">
+              <label class="block text-sm font-semibold text-[#F26430] mb-2">
+                Teléfono <span class="text-[#F26430]">*</span>
+              </label>
+              <div class="relative">
+                <span
+                  class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#F26430] transition-colors">
+                  <i class="fa-solid fa-phone"></i>
+                </span>
+                <input type="tel" formControlName="telefono" placeholder="Ej: 3001234567"
+                  class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#F26430] focus:border-[#F26430] transition-all duration-200 outline-none hover:border-gray-400" />
+              </div>
+              <div *ngIf="hasError('telefono')"
+                class="flex items-center gap-1 text-red-600 text-sm mt-1.5 animate-pulse">
+                <i class="fa-solid fa-circle-exclamation text-xs"></i>
+                {{ getErrorMessage("telefono") }}
+              </div>
+            </div>
+
+
+            <div class="group">
+              <label class="block text-sm font-semibold text-[#F26430] mb-2">
+                Departamento <span class="text-[#F26430]">*</span>
+              </label>
+              <div class="relative">
+                <span
+                  class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#F26430] transition-colors">
+                  <i class="fa-solid fa-map"></i>
+                </span>
+                <select formControlName="departamento"
+                  class="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#F26430] focus:border-[#F26430] transition-all duration-200 outline-none hover:border-gray-400 appearance-none bg-white cursor-pointer">
+                  <option value="">Seleccione un departamento</option>
+                  <option *ngFor="let departamento of departamentos" [value]="departamento.id">
+                    {{ departamento.name }}
+                  </option>
+                </select>
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                  <i class="fa-solid fa-chevron-down text-sm"></i>
+                </span>
+              </div>
+              <div *ngIf="hasError('departamento')"
+                class="flex items-center gap-1 text-red-600 text-sm mt-1.5 animate-pulse">
+                <i class="fa-solid fa-circle-exclamation text-xs"></i>
+                {{ getErrorMessage("departamento") }}
+              </div>
+            </div>
+
+            <!-- Ciudad/Municipio -->
+            <div class="group">
+              <label class="block text-sm font-semibold text-[#F26430] mb-2">
+                Ciudad/Municipio <span class="text-[#F26430]">*</span>
+              </label>
+              <div class="relative">
+                <span
+                  class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#F26430] transition-colors">
+                  <i class="fa-solid fa-location-dot"></i>
+                </span>
+                <select formControlName="ciudad" [disabled]="!departamentoSeleccionado"
+                  class="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#F26430] focus:border-[#F26430] transition-all duration-200 outline-none hover:border-gray-400 appearance-none bg-white cursor-pointer disabled:bg-gray-100 disabled:cursor-not-allowed">
+                  <option value="">Seleccione una ciudad</option>
+                  <option *ngFor="let ciudad of ciudades" [value]="ciudad.name">
+                    {{ ciudad.name }}
+                  </option>
+                </select>
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                  <i class="fa-solid fa-chevron-down text-sm"></i>
+                </span>
+              </div>
+              <div *ngIf="hasError('ciudad')" class="flex items-center gap-1 text-red-600 text-sm mt-1.5 animate-pulse">
+                <i class="fa-solid fa-circle-exclamation text-xs"></i>
+                {{ getErrorMessage("ciudad") }}
+              </div>
+              <div *ngIf="!departamentoSeleccionado" class="text-gray-500 text-xs mt-1">
+                Primero seleccione un departamento
+              </div>
+            </div>
+
+            <div class="group md:col-span-2">
+              <label class="block text-sm font-semibold text-[#F26430] mb-2">
+                Direccion <span class="text-[#F26430]">*</span>
+              </label>
+              <div class="relative">
+                <span
+                  class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#F26430] transition-colors">
+                  <i class="fas fa-hashtag text-xs"></i>
+                </span>
+                <input type="text" formControlName="direccion" placeholder="Ingresa la direccion completa"
+                  class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#F26430] focus:border-[#F26430] transition-all duration-200 outline-none hover:border-gray-400" />
+              </div>
+              <div *ngIf="hasError('direccion')"
+                class="flex items-center gap-1 text-red-600 text-sm mt-1.5 animate-pulse">
+                <i class="fa-solid fa-circle-exclamation text-xs"></i>
+                {{ getErrorMessage("direccion") }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="space-y-5">
+          <div class="flex items-center gap-2 pb-2 border-b border-gray-200">
+            <i class="fa-solid fa-clipboard-list text-[#F26430]"></i>
+            <h3 class="text-lg font-semibold text-gray-800">Detalles de la Solicitud</h3>
+          </div>
+
+          <div class="grid grid-cols-1 gap-5">
+
+            <div class="group">
+              <label class="block text-sm font-semibold text-[#F26430] mb-2">
+                Tipo de Solicitud <span class="text-[#F26430]">*</span>
+              </label>
+              <div class="relative">
+                <span
+                  class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#F26430] transition-colors">
+                  <i class="fa-solid fa-list-check"></i>
+                </span>
+                <select formControlName="tipoSolicitud"
+                  class="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#F26430] focus:border-[#F26430] transition-all duration-200 outline-none hover:border-gray-400 appearance-none bg-white cursor-pointer">
+                  <option value="">Seleccione una opción</option>
+                  <option *ngFor="let tipo of tiposPQRS" [value]="tipo.id">
+                    {{ tipo.nombre }}
+                  </option>
+                </select>
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                  <i class="fa-solid fa-chevron-down text-sm"></i>
+                </span>
+              </div>
+              <div *ngIf="hasError('tipoSolicitud')"
+                class="flex items-center gap-1 text-red-600 text-sm mt-1.5 animate-pulse">
+                <i class="fa-solid fa-circle-exclamation text-xs"></i>
+                {{ getErrorMessage("tipoSolicitud") }}
+              </div>
+            </div>
+
+
+            <div *ngIf="mostrarSubcategoria && subtiposPQRS.length > 0" class="group animate-fadeIn">
+              <label class="block text-sm font-semibold text-[#F26430] mb-2">
+                Detalle de la Solicitud <span class="text-[#F26430]">*</span>
+              </label>
+              <div class="relative">
+                <span
+                  class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#F26430] transition-colors">
+                  <i class="fa-solid fa-layer-group"></i>
+                </span>
+                <select formControlName="subcategoria"
+                  class="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#F26430] focus:border-[#F26430] transition-all duration-200 outline-none hover:border-gray-400 appearance-none bg-white cursor-pointer">
+                  <option value="">Seleccione una opción</option>
+                  <option *ngFor="let subtipo of subtiposPQRS" [value]="subtipo.id">
+                    {{ subtipo.descripcion }}
+                  </option>
+                </select>
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                  <i class="fa-solid fa-chevron-down text-sm"></i>
+                </span>
+              </div>
+              <div *ngIf="hasError('subcategoria')"
+                class="flex items-center gap-1 text-red-600 text-sm mt-1.5 animate-pulse">
+                <i class="fa-solid fa-circle-exclamation text-xs"></i>
+                {{ getErrorMessage("subcategoria") }}
+              </div>
+            </div>
+
+
+            <div *ngIf="mostrarDescripcionEspecifica" class="group animate-fadeIn">
+              <label class="block text-sm font-semibold text-[#F26430] mb-2">
+                Descripción Detallada <span class="text-[#F26430]">*</span>
+              </label>
+
+              <div class="relative">
+                <!-- Ícono -->
+                <span class="absolute left-3 top-3 text-gray-400
+                         group-focus-within:text-[#F26430] transition-colors">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </span>
+
+                <!-- Textarea -->
+                <textarea formControlName="descripcion" rows="5" maxlength="1000" [placeholder]="placeholderDescripcion" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl
+                         focus:ring-2 focus:ring-[#F26430] focus:border-[#F26430]
+                         transition-all duration-200 outline-none
+                         hover:border-gray-400 resize-none">
+                </textarea>
+              </div>
+
+              <!-- Contador de caracteres -->
+              <div class="text-right text-xs mt-1" [ngClass]="{
+                  'text-gray-500':
+                    (pqrsForm.get('descripcion')?.value?.length || 0) < 900,
+                  'text-yellow-600':
+                    (pqrsForm.get('descripcion')?.value?.length || 0) >= 900 &&
+                    (pqrsForm.get('descripcion')?.value?.length || 0) < 1000,
+                  'text-red-600':
+                    (pqrsForm.get('descripcion')?.value?.length || 0) >= 1000
+                }">
+                {{ pqrsForm.get('descripcion')?.value?.length || 0 }} / 1000 caracteres
+              </div>
+
+              <!-- Error -->
+              <div *ngIf="hasError('descripcion')" class="flex items-center gap-1 text-red-600 text-sm mt-1.5 animate-pulse">
+                <i class="fa-solid fa-circle-exclamation text-xs"></i>
+                {{ getErrorMessage('descripcion') }}
+              </div>
+            </div>
+
+
+
+            <!-- formulario.component.html -->
+            <div class="group">
+              <label class="block text-sm font-semibold text-[#F26430] mb-2">
+                <i class="fa-solid fa-paperclip mr-1"></i>
+                Adjuntar Archivos <span class="text-gray-400 font-normal">(Máx. 3, opcional)</span>
+              </label>
+              <div
+                class="relative border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-[#F56C23] hover:bg-red-50/30 transition-all duration-300 cursor-pointer group/upload">
+                <input type="file" (change)="onFileSelected($event)" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple
+                  class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                <div class="flex flex-col items-center gap-2">
+                  <div
+                    class="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center group-hover/upload:bg-[#F56C23]/10 transition-colors">
+                    <i
+                      class="fa-solid fa-cloud-arrow-up text-2xl text-gray-400 group-hover/upload:text-[#F26430] transition-colors"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-medium text-gray-700">
+                      Haga clic o arrastre archivos aquí
+                    </p>
+                    <p class="text-xs text-gray-500 mt-1">
+                      PDF, Word, JPG, PNG (Máx. 5 MB c/u)
+                    </p>
+                    <p class="text-xs text-gray-500 mt-1">
+                      Archivos seleccionados: {{ selectedFiles.length }}/{{ maxFiles }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Lista de archivos seleccionados -->
+              <div *ngIf="selectedFiles.length > 0" class="mt-3 space-y-2">
+                <div *ngFor="let fileName of selectedFileNames; let i = index"
+                  class="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg p-3 animate-fadeIn">
+                  <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-file-circle-check text-green-600"></i>
+                    <span class="text-sm text-gray-700 font-medium">{{ fileName }}</span>
+                    <span class="text-xs text-gray-500">
+                      ({{ selectedFiles[i].size | fileSize }})
+                    </span>
+                  </div>
+                  <button type="button" (click)="removeFile(i)"
+                    class="text-red-500 hover:text-red-700 hover:bg-red-100 rounded-full p-1.5 transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="flex flex-col sm:flex-row gap-4 pt-6 border-t border-gray-200">
+          <button type="button" (click)="resetForm()"
+            class="flex-1 flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl py-3.5 px-6 transition-all duration-200 hover:shadow-md">
+            <i class="fa-solid fa-rotate-left"></i>
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="isSubmitting"
+            class="flex-1 flex items-center justify-center gap-2 bg-linear-to-r from-[#F56C23] to-[#732C02] text-white font-semibold rounded-xl py-3.5 px-6 hover:from-[#b81f27] hover:to-[#a01a1e] transition-all duration-200 hover:shadow-lg hover:scale-[1.02] disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100">
+            <i class="fa-solid" [ngClass]="isSubmitting ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i>
+            {{ isSubmitting ? "Enviando..." : "Enviar Solicitud" }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+
+    <div class="text-center mt-8">
+      <p class="text-sm text-white/90">
+        <i class="fa-solid fa-shield-halved mr-1"></i>
+        Sus datos serán tratados según nuestra
+        <a target="_blank" href="https://arrozgelvez.com.co/pdf/MG-PL-GG-03-POL%C3%8DTICA-DE-TRATAMIENTO-DE-PROTECCI%C3%93N-DE-DATOS-PERSONALES-V4.pdf"
+          class="text-[#F26430] hover:text-white underline underline-offset-2 transition-colors">
+          política de protección de datos
+        </a>.
+      </p>
+    </div>
+  </div>
+</div>
+
+<app-loading [isLoading]="isLoading" message="Cargando, por favor espera..."></app-loading>

@@ -1,0 +1,29 @@
+<div *ngIf="isVisible"
+  class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 transition-opacity duration-300 ease-out">
+  <!-- Fondo difuminado -->
+  <div class="absolute inset-0" (click)="closeModal()"></div>
+
+  <!-- Contenedor del modal -->
+  <div
+    class="relative bg-white rounded-2xl shadow-xl w-full max-h-[90vh] {{overflow}} {{maxWidth}} p-6 mx-4 transform transition-transform duration-300 ease-out scale-95 opacity-0"
+    [ngClass]="{'scale-100 opacity-100': isVisible}">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-lg font-bold text-gray-700">{{ title }}</h2>
+      <button (click)="closeModal()" class="text-gray-400 hover:text-red-600 text-2xl font-bold transition-colors">
+        &times;
+      </button>
+    </div>
+    <div class="modal-body mb-4 text-gray-600">
+      <ng-content></ng-content>
+    </div>
+    <div *ngIf="showFooter" class="modal-footer flex justify-end gap-2 mt-4">
+      <button (click)="closeModal()" class="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400">
+        Cancelar
+      </button>
+      <button (click)="onConfirm()" class="px-4 py-2 bg-red-700 text-white rounded-lg hover:bg-red-800">
+        Confirmar
+      </button>
+    </div>
+  </div>
+</div>

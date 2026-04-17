@@ -1,0 +1,17 @@
+<div *ngIf="loadingService.loading$ | async"
+  class="fixed inset-0 flex items-center justify-center bg-white/70  backdrop-blur-sm z-50 pointer-events-auto">
+  <div class="flex flex-col items-center">
+    <!-- Spinner elegante -->
+     <!-- <div
+      class="w-14 h-14 border-4 border-gray-400 dark:border-gray-600 border-t-red-600 dark:border-t-red-500 rounded-full animate-spin">
+    </div> -->
+    <img src="assets/loading.gif" alt="Cargando..." class="w-28 h-28 md:w-40 md:h-40 object-contain" />
+<!-- <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExZWNsMWhicTFlMmR4enBnbWw2OGxnaXJtMGdwY2Q0amxyM3V0Y3N5aCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/wZD7RX1fHKsU7FckHH/giphy.gif" alt="" class="w-62 h-62"> -->
+    <!-- Texto de carga -->
+    <p class="mt-3 text-gray-900 text-lg font-semibold">Cargando...</p>
+
+    <p class="mt-1 text-gray-700 text-sm text-center">
+      Por favor, espere mientras se procesan los datos.
+    </p>
+  </div>
+</div>

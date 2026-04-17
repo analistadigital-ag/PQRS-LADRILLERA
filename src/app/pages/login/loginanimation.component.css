@@ -1,0 +1,55 @@
+.circles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.circles li {
+  position: absolute;
+  display: block;
+  list-style: none;
+  width: var(--width, 60px);
+  height: var(--height, 20px);
+  bottom: -150px;
+  border-radius: 2px;
+  transform: rotate(var(--rotate, 0deg));
+  animation: floatBrick var(--duration, 25s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+  opacity: 0;
+
+  background-color: var(--base);
+  box-shadow:
+    /* Bisel derecho: cara lateral en sombra */
+    calc(var(--height, 20px) * 0.55) 0 0 0            var(--dark),
+    /* Bisel inferior: cara inferior en sombra */
+    0 calc(var(--height, 20px) * 0.55) 0 0            var(--dark),
+    /* Arista superior: filo iluminado */
+    0 calc(var(--height, 20px) * -0.3) 0 0            var(--light),
+    /* Arista izquierda: filo iluminado */
+    calc(var(--height, 20px) * -0.3) 0 0 0            var(--light),
+    /* Sombra flotante suave */
+    2px 5px 14px rgba(0,0,0,0.45);
+}
+
+/* Cuatro variantes de color terracota de tu paleta */
+.circles li:nth-child(4n)   { --base: #C4622A; --light: #d8845a; --dark: #7a3210; }
+.circles li:nth-child(4n+1) { --base: #A84820; --light: #c86a40; --dark: #5c2008; }
+.circles li:nth-child(4n+2) { --base: #D97040; --light: #e89068; --dark: #8c3818; }
+.circles li:nth-child(4n+3) { --base: #B85530; --light: #d07050; --dark: #6a2810; }
+
+/* Profundidad de campo */
+.circles li:nth-child(5n) { filter: blur(1.5px); }
+.circles li:nth-child(7n) { filter: blur(3px);   }
+
+@keyframes floatBrick {
+  0%   { transform: translateY(0)       rotate(var(--rotate)); opacity: 0;    }
+  8%   { opacity: 0.92; }
+  75%  { opacity: 0.70; }
+  100% { transform: translateY(-1100px) rotate(calc(var(--rotate) + 12deg)); opacity: 0; }
+}

@@ -1,0 +1,567 @@
+<!-- estadisticas.component.html -->
+<div class="min-h-screen bg-linear-to-br from-orange-100 via-orange-50 to-orange-50 p-4 md:p-8">
+  <div class="mx-auto max-w-7xl">
+    <!-- Header con controles -->
+    <div class="mb-8">
+      <div class="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+        <div class="space-y-2">
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            Estadísticas PQRS
+          </h1>
+          <p class="text-lg text-slate-600 max-w-2xl text-pretty">
+            Información completa sobre las PQRS registradas en el sistema
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+
+          <!-- Última actualización -->
+          <div class="flex items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-900/5">
+
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50">
+              <i class="fa-regular fa-clock text-blue-600"></i>
+            </div>
+
+            <div class="flex flex-col leading-tight">
+              <span class="text-xs font-medium uppercase tracking-wide text-slate-500">
+                Última actualización
+              </span>
+              <span class="text-sm font-semibold text-slate-700">
+                {{ fechaActualizacion | date:'dd/MM/yyyy, HH:mm:ss' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Botón actualizar (misma altura) -->
+          <button (click)="cargarEstadisticas()" class="inline-flex h-13 items-center gap-2 rounded-xl
+                   bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm
+                   transition-all hover:bg-blue-700 hover:shadow-md
+                   active:scale-95
+                   focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+
+            <i class="fa-solid fa-arrows-rotate"></i>
+            Actualizar
+          </button>
+
+        </div>
+
+
+      </div>
+
+      <!-- Filtros -->
+      <div class="mt-6 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-900/5">
+        <div class="flex flex-wrap items-center gap-4">
+          <label class="flex items-center gap-3">
+            <span class="text-sm font-semibold text-slate-700">Período:</span>
+            <select [(ngModel)]="filtroMeses" (change)="filtrarPorMeses()"
+              class="rounded-lg border-slate-300 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-900 shadow-sm transition-colors hover:bg-slate-100 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+              <option value="3">Últimos 3 meses</option>
+              <option value="6" selected>Últimos 6 meses</option>
+              <option value="12">Último año</option>
+              <option value="24">Últimos 2 años</option>
+            </select>
+          </label>
+        </div>
+        <!-- Agrega esta sección después del select de período -->
+        <div *ngIf="estadisticas && !loading" class="mt-4">
+          <div class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-2">
+            <i class="fa-solid fa-calendar text-blue-600"></i>
+            <span class="text-sm font-medium text-blue-700">
+              Período: {{ getTextoFiltroMeses() }}
+              <span class="text-blue-600">({{ periodoInfo }})</span>
+            </span>
+            <span class="ml-2 rounded-full bg-white px-2 py-1 text-xs font-bold text-blue-800">
+              {{ formatNumber(estadisticas.totales?.total_pqrs || 0) }} registros
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error && !loading" class="rounded-xl bg-red-50 p-5 shadow-sm ring-1 ring-red-500/10">
+      <div class="flex items-start gap-3">
+        <i class="fa-solid fa-xmark text-red-600"></i>
+        <div>
+          <h3 class="text-sm font-semibold text-red-900">Error al cargar datos</h3>
+          <p class="mt-1 text-sm text-red-700">{{ error }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Estadísticas principales -->
+    <div *ngIf="estadisticas && !loading" class="space-y-8">
+      <!-- Tarjetas de resumen -->
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+        <!-- Card -->
+        <div class="group relative overflow-hidden rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-900/5
+                 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-slate-900/10">
+
+          <div class="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-blue-500/5"></div>
+
+          <div class="relative flex items-start justify-between gap-4">
+            <div>
+              <p class="text-sm font-medium text-slate-500">Total PQRS</p>
+              <p class="mt-3 text-4xl font-bold tracking-tight text-slate-900">
+                {{ formatNumber(estadisticas.totales?.total_pqrs) }}
+              </p>
+            </div>
+
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
+                     bg-blue-600 shadow-lg shadow-blue-600/30">
+              <i class="fa-solid fa-book text-white text-lg"></i>
+            </div>
+          </div>
+        </div>
+        <!-- En proceso -->
+        <div class="group relative overflow-hidden rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-900/5
+                        transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-slate-900/10">
+
+          <div class="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-amber-500/5"></div>
+
+          <div class="relative flex items-start justify-between gap-4">
+            <div>
+              <p class="text-sm font-medium text-slate-500">En proceso</p>
+              <p class="mt-3 text-4xl font-bold tracking-tight text-amber-600">
+                {{ formatNumber(estadisticas.totales?.en_proceso) }}
+              </p>
+              <p class="mt-2 text-xs font-medium text-slate-500">
+                {{ calcularPorcentaje(estadisticas.totales?.en_proceso, estadisticas.totales?.total_pqrs) }}% activos
+              </p>
+            </div>
+
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
+                            bg-amber-600 shadow-lg shadow-amber-600/30">
+              <i class="fa-regular fa-clock text-white text-lg"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Finalizados -->
+        <div class="group relative overflow-hidden rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-900/5
+                 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-slate-900/10">
+
+          <div class="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-emerald-500/5"></div>
+
+          <div class="relative flex items-start justify-between gap-4">
+            <div>
+              <p class="text-sm font-medium text-slate-500">Finalizados</p>
+              <p class="mt-3 text-4xl font-bold tracking-tight text-emerald-600">
+                {{ formatNumber(estadisticas.totales?.finalizados) }}
+              </p>
+              <p class="mt-2 text-xs font-medium text-slate-500">
+                {{ calcularPorcentaje(estadisticas.totales?.finalizados, estadisticas.totales?.total_pqrs) }}% del total
+              </p>
+            </div>
+
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
+                     bg-emerald-600 shadow-lg shadow-emerald-600/30">
+              <i class="fa-solid fa-check text-white text-lg"></i>
+            </div>
+          </div>
+        </div>
+        <!-- Tiempo promedio -->
+        <!-- <div class="group relative overflow-hidden rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-900/5
+                 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-slate-900/10">
+
+          <div class="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-violet-500/5"></div>
+
+          <div class="relative flex items-start justify-between gap-4">
+            <div>
+              <p class="text-sm font-medium text-slate-500">Tiempo promedio</p>
+              <p class="mt-3 text-2xl font-bold tracking-tight text-violet-600">
+                {{ getTiempoPromedio() }}
+              </p>
+              <p class="mt-2 text-xs font-medium text-slate-500">
+                Tiempo de respuesta
+              </p>
+            </div>
+
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
+                     bg-violet-600 shadow-lg shadow-violet-600/30">
+              <i class="fa-solid fa-bolt text-white text-lg"></i>
+            </div>
+          </div>
+        </div> -->
+
+      </div>
+
+      <!-- Tarjetas adicionales -->
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Confirmadas -->
+        <div
+          class="group relative overflow-hidden rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-900/5
+                                      transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-slate-900/10">
+
+          <div class="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-green-500/10"></div>
+
+          <div class="relative flex items-start justify-between gap-4">
+            <div>
+              <p class="text-sm font-medium text-slate-500">Confirmadas</p>
+              <p class="mt-3 text-4xl font-bold tracking-tight text-green-600">
+                {{ formatNumber(estadisticas.totales?.confirmadas) }}
+              </p>
+              <p class="mt-2 text-xs font-medium text-slate-500">
+                {{ calcularPorcentaje(estadisticas.totales?.confirmadas, estadisticas.totales?.total_pqrs) }}% activos
+              </p>
+            </div>
+
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl
+                        bg-green-600 shadow-lg shadow-green-600/30">
+              <i class="fa-regular fa-circle-check text-white text-lg"></i>
+            </div>
+          </div>
+        </div>
+        <!-- Por Confirmar -->
+        <div
+          class="group relative overflow-hidden rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-900/5
+                              transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-slate-900/10">
+
+          <div class="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-amber-500/10"></div>
+
+          <div class="relative flex items-start justify-between gap-4">
+            <div>
+              <p class="text-sm font-medium text-slate-500">Sin confirmar</p>
+              <p class="mt-3 text-4xl font-bold tracking-tight text-amber-600">
+                {{ formatNumber(estadisticas.totales?.pendientes_confirmar) }}
+              </p>
+              <p class="mt-2 text-xs font-medium text-slate-500">
+                {{ calcularPorcentaje(estadisticas.totales?.pendientes_confirmar, estadisticas.totales?.total_pqrs) }}% activos
+              </p>
+            </div>
+
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl
+                        bg-amber-600 shadow-lg shadow-amber-600/30">
+              <i class="fa-regular fa-clock text-white text-lg"></i>
+            </div>
+          </div>
+        </div>
+        <!-- Rechazadas -->
+        <div
+          class="group relative overflow-hidden rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-900/5
+                                      transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-slate-900/10">
+
+          <div class="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-red-500/10"></div>
+
+          <div class="relative flex items-start justify-between gap-4">
+            <div>
+              <p class="text-sm font-medium text-slate-500">Rechazadas</p>
+              <p class="mt-3 text-4xl font-bold tracking-tight text-red-600">
+                {{ formatNumber(estadisticas.totales?.rechazadas) }}
+              </p>
+              <p class="mt-2 text-xs font-medium text-slate-500">
+                {{ calcularPorcentaje(estadisticas.totales?.rechazadas, estadisticas.totales?.total_pqrs) }}% activos
+              </p>
+            </div>
+
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl
+                        bg-red-600 shadow-lg shadow-red-600/30">
+              <i class="fa-regular fa-circle-xmark text-white text-lg"></i>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Gráficos principales -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- Distribución por Tipo -->
+        <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-900/5">
+          <h3 class="text-xl font-bold text-slate-900">Distribución por Tipo de PQRS</h3>
+          <p class="mt-1 text-sm text-slate-500">Clasificación de solicitudes por categoría</p>
+          <div *ngIf="estadisticas?.por_tipo?.length; else noTipos" class="mt-6 ">
+            <div class="mx-auto w-56 h-56">
+              <canvas baseChart [data]="pieChartDataTipo" [type]="pieChartType" [options]="pieChartOptions">
+              </canvas>
+            </div>
+            <div class="mt-6 space-y-3">
+              <div *ngFor="let item of estadisticas.por_tipo"
+                class="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3 transition-colors hover:bg-slate-100">
+                <div class="flex items-center gap-3">
+                  <div class="h-3 w-3 rounded-full shadow-sm" [style.backgroundColor]="item.color"></div>
+                  <span class="text-sm font-medium text-slate-700">{{ item.tipo }}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-slate-900">{{ item.cantidad }}</span>
+                  <span class="text-xs font-medium text-slate-500">({{ item.porcentaje }}%)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ng-template #noTipos>
+            <div class="mt-12 text-center">
+              <i class="fa-solid fa-chart-simple text-gray-700"></i>
+              <p class="mt-3 text-sm font-medium text-slate-500">No hay datos de tipos</p>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Estado Actual -->
+        <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-900/5">
+          <h3 class="text-xl font-bold text-slate-900">Estado Actual de PQRS</h3>
+          <p class="mt-1 text-sm text-slate-500">Progreso y estado de las solicitudes</p>
+          <div *ngIf="estadisticas?.por_estado?.length; else noEstados" class="mt-6">
+            <div class="mx-auto w-56 h-56">
+              <canvas baseChart [data]="pieChartDataEstado" [type]="pieChartType" [options]="pieChartOptions"></canvas>
+            </div>
+            <div class="mt-6 space-y-3">
+              <div *ngFor="let item of estadisticas.por_estado"
+                class="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3 transition-colors hover:bg-slate-100">
+                <div class="flex items-center gap-3">
+                  <div class="h-3 w-3 rounded-full shadow-sm" [style.backgroundColor]="item.color"></div>
+                  <span class="text-sm font-medium text-slate-700">{{ item.estado }}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-slate-900">{{ item.cantidad }}</span>
+                  <span class="text-xs font-medium text-slate-500">({{ item.porcentaje }}%)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ng-template #noEstados>
+            <div class="mt-12 text-center">
+              <i class="fa-solid fa-chart-simple text-gray-700"></i>
+              <p class="mt-3 text-sm font-medium text-slate-500">No hay datos de estados</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Evolución Mensual -->
+      <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-900/5">
+        <h3 class="text-xl font-bold text-slate-900">Evolución Mensual</h3>
+        <p class="mt-1 text-sm text-slate-500">Tendencia de solicitudes a lo largo del tiempo</p>
+        <div *ngIf="estadisticas?.evolucion_mensual?.length; else noEvolucion" class="mt-6">
+          <canvas baseChart [data]="barChartDataEvolucion" [type]="barChartType" [options]="lineChartOptions"></canvas>
+        </div>
+        <ng-template #noEvolucion>
+          <div class="mt-12 text-center">
+            <i class="fa-solid fa-chart-line text-gray-700"></i>
+            <p class="mt-3 text-sm font-medium text-slate-500">No hay datos de evolución</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <!-- Más estadísticas -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- Distribución por Áreas -->
+        <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-900/5">
+          <h3 class="text-xl font-bold text-slate-900">Distribución por Áreas</h3>
+          <p class="mt-1 text-sm text-slate-500">Carga de trabajo por departamento</p>
+          <div *ngIf="estadisticas?.por_area?.length; else noAreas" class="mt-6">
+            <canvas baseChart [data]="barChartDataAreas" [type]="barChartType"
+              [options]="barChartHorizontalOptions"></canvas>
+            <div class="mt-6 space-y-4">
+              <div *ngFor="let item of estadisticas.por_area"
+                class="rounded-xl border border-slate-200 p-4 transition-all hover:border-blue-300 hover:shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-slate-900">{{ item.area }}</span>
+                  <span
+                    class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">
+                    {{ item.cantidad }}
+                  </span>
+                </div>
+                <div class="mt-2 text-sm text-slate-600">
+                  <span class="font-medium">Responsable:</span> {{ item.responsable }}
+                </div>
+                <div class="mt-3 flex flex-wrap gap-3 text-xs">
+                  <span
+                    class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 font-medium text-emerald-700">
+                    <i class="fa-solid fa-check"></i>
+                    Finalizados: {{ item.finalizados }}
+                  </span>
+                  <span
+                    class="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-1 font-medium text-amber-700">
+                    <i class="fa-regular fa-clock text-gray-700"></i>
+                    Pendientes: {{ item.pendientes }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ng-template #noAreas>
+            <div class="mt-12 text-center">
+              <i class="fa-solid fa-warehouse text-gray-700"></i>
+              <p class="mt-3 text-sm font-medium text-slate-500">No hay datos por áreas</p>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Actividad por Hora -->
+        <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-900/5">
+          <h3 class="text-xl font-bold text-slate-900">Actividad por Hora</h3>
+          <p class="mt-1 text-sm text-slate-500">Distribución horaria de solicitudes</p>
+          <div *ngIf="estadisticas?.por_hora?.length; else noHoras" class="mt-6">
+            <canvas baseChart [data]="lineChartDataHoras" [type]="lineChartType" [options]="lineChartOptions"></canvas>
+            <div class="mt-6 grid grid-cols-4 gap-3">
+              <div *ngFor="let item of estadisticas.por_hora"
+                class="rounded-lg bg-linear-to-br from-slate-50 to-slate-100 p-3 text-center shadow-sm ring-1 ring-slate-900/5">
+                <div class="text-lg font-bold text-slate-900">{{ item.hora }}:00</div>
+                <div class="mt-1 text-xs font-medium text-slate-600">{{ item.cantidad }} PQRS</div>
+              </div>
+            </div>
+          </div>
+          <ng-template #noHoras>
+            <div class="mt-12 text-center">
+              <i class="fa-regular fa-clock text-gray-700"></i>
+              <p class="mt-3 text-sm font-medium text-slate-500">No hay datos por hora</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Tablas adicionales -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- Top Clientes -->
+        <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-900/5">
+          <h3 class="text-xl font-bold text-slate-900">Top 10 Clientes</h3>
+          <p class="mt-1 text-sm text-slate-500">Clientes con más solicitudes</p>
+          <div *ngIf="estadisticas?.top_clientes?.length; else noClientes" class="mt-6">
+            <div class="overflow-hidden rounded-lg ring-1 ring-slate-200">
+              <table class="min-w-full divide-y divide-slate-200">
+                <thead class="bg-slate-50">
+                  <tr>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+                      Cliente</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+                      Cantidad</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Ciudad
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                  <tr *ngFor="let cliente of estadisticas.top_clientes" class="transition-colors hover:bg-slate-50">
+                    <td class="px-4 py-3 text-sm font-medium text-slate-900">{{ cliente.cliente }}</td>
+                    <td class="px-4 py-3">
+                      <span
+                        class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
+                        {{ cliente.cantidad }}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-sm text-slate-600">{{ cliente.ciudad }}, {{ cliente.departamento }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <ng-template #noClientes>
+            <div class="mt-12 text-center">
+              <i class="fa-solid fa-users text-gray-700"></i>
+              <p class="mt-3 text-sm font-medium text-slate-500">No hay datos de clientes</p>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Tiempos de Respuesta -->
+        <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-900/5">
+          <h3 class="text-xl font-bold text-slate-900">Tiempos de Respuesta</h3>
+          <p class="mt-1 text-sm text-slate-500">Promedio por tipo de solicitud</p>
+          <div *ngIf="estadisticas?.tiempo_respuesta_tipo?.length; else noTiempos" class="mt-6">
+            <div class="overflow-hidden rounded-lg ring-1 ring-slate-200">
+              <table class="min-w-full divide-y divide-slate-200">
+                <thead class="bg-slate-50">
+                  <tr>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Tipo
+                    </th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Tiempo
+                      Prom.</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+                      Cantidad</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                  <tr *ngFor="let item of estadisticas.tiempo_respuesta_tipo"
+                    class="transition-colors hover:bg-slate-50">
+                    <td class="px-4 py-3 text-sm font-medium text-slate-900">{{ item.tipo }}</td>
+                    <td class="px-4 py-3">
+                      <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold" [ngClass]="{
+                          'bg-emerald-50 text-emerald-700': item.horas_promedio < 24,
+                          'bg-amber-50 text-amber-700': item.horas_promedio >= 24 && item.horas_promedio < 72,
+                          'bg-red-50 text-red-700': item.horas_promedio >= 72
+                        }">
+                        {{ item.horas_promedio }}h
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-sm text-slate-600">{{ item.cantidad }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <ng-template #noTiempos>
+            <div class="mt-12 text-center">
+              <i class="fa-regular fa-clock text-gray-700"></i>
+              <p class="mt-3 text-sm font-medium text-slate-500">No hay datos de tiempos</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Estadísticas de días de la semana -->
+      <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-900/5">
+        <h3 class="text-xl font-bold text-slate-900">Actividad por Día de la Semana</h3>
+        <p class="mt-1 text-sm text-slate-500">Distribución semanal de solicitudes</p>
+        <div *ngIf="estadisticas?.por_dia_semana?.length; else noDias" class="mt-6">
+          <div class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+            <div *ngFor="let dia of estadisticas.por_dia_semana"
+              class="group relative overflow-hidden rounded-xl bg-linear-to-br from-slate-50 to-slate-100 p-6 text-center shadow-sm ring-1 ring-slate-900/5 transition-all hover:shadow-md">
+              <div class="absolute right-0 top-0 h-16 w-16 translate-x-6 -translate-y-6 rounded-full bg-blue-500/5">
+              </div>
+              <div class="relative">
+                <div class="text-3xl font-bold text-slate-900">{{ dia.cantidad }}</div>
+                <div class="mt-2 text-sm font-semibold text-slate-700">{{ dia.dia }}</div>
+                <div class="mt-1 text-xs font-medium text-slate-500">{{ dia.porcentaje }}%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ng-template #noDias>
+          <div class="mt-12 text-center">
+            <i class="fa-regular fa-calendar text-gray-700"></i>
+            <p class="mt-3 text-sm font-medium text-slate-500">No hay datos por día</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <!-- Seguimiento -->
+      <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-900/5">
+        <h3 class="text-xl font-bold text-slate-900">Historial de Seguimiento</h3>
+        <p class="mt-1 text-sm text-slate-500">Registro de actividades realizadas</p>
+        <div *ngIf="estadisticas?.seguimiento?.length; else noSeguimiento" class="mt-6">
+          <div class="overflow-hidden rounded-lg ring-1 ring-slate-200">
+            <table class="min-w-full divide-y divide-slate-200">
+              <thead class="bg-slate-50">
+                <tr>
+                  <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Acción
+                  </th>
+                  <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Usuario
+                  </th>
+                  <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">Mes</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 bg-white">
+                <tr *ngFor="let seg of estadisticas.seguimiento" class="transition-colors hover:bg-slate-50">
+                  <td class="px-4 py-3">
+                    <span
+                      class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
+                      {{ seg.accion }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-sm font-medium text-slate-900">{{ seg.usuario }}</td>
+                  <td class="px-4 py-3 text-sm text-slate-600">{{ seg.mes }}</td>
+                  <td class="px-4 py-3 text-sm font-semibold text-slate-900">{{ seg.cantidad }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <ng-template #noSeguimiento>
+          <div class="mt-12 text-center">
+            <i class="fa-solid fa-clipboard-list text-gray-700"></i>
+            <p class="mt-3 text-sm font-medium text-slate-500">No hay datos de seguimiento</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>

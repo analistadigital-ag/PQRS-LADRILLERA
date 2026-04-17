@@ -1,0 +1,1945 @@
+<div class="lg:py-2 py-0 lg:px-6 px-0">
+  <!-- Cabecera con estadísticas -->
+  <div class="hidden lg:block relative overflow-hidden mb-3">
+    <div class="bg-linear-to-r from-brand-700 to-brand-500 rounded-2xl shadow-lg">
+      <!-- Decoración -->
+      <div class="absolute inset-0 pointer-events-none">
+        <div
+          class="absolute -top-16 -right-16 w-48 h-48 bg-white/10 rounded-full"
+        ></div>
+        <div
+          class="absolute -bottom-20 -left-20 w-40 h-40 bg-white/10 rounded-full"
+        ></div>
+      </div>
+
+      <!-- Contenido -->
+      <div
+        class="relative p-5 text-white flex items-center justify-between gap-6"
+      >
+        <!-- Título -->
+        <div>
+          <h1 class="text-3xl font-extrabold tracking-tight leading-none">
+            Inicio
+          </h1>
+          <p class="text-xs opacity-80 mt-1">Panel principal</p>
+        </div>
+
+        <!-- Rol -->
+        <div
+          class="flex items-center gap-2 bg-white/15 backdrop-blur-sm px-5 py-2 rounded-full text-xs font-semibold uppercase tracking-wide"
+        >
+          <i class="fas fa-user-shield"></i>
+          {{ currentUser.rol }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:hidden mb-3">
+    <div
+      class="bg-linear-to-r from-brand-700 to-brand-500 p-2 text-white flex items-center justify-between gap-4"
+    >
+      <!-- Título -->
+      <div>
+        <h1 class="text-2xl font-extrabold tracking-tight leading-none">
+          Inicio
+        </h1>
+        <p class="text-xs opacity-90 mt-1">Panel principal</p>
+      </div>
+
+      <!-- Rol -->
+      <div
+        class="bg-white/15 backdrop-blur-sm px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2"
+      >
+        <i class="fas fa-user-shield text-sm"></i>
+        <span class="uppercase tracking-wide">
+          {{ currentUser.rol }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel principal -->
+  <div class="rounded-xl shadow-lg border border-gray-200 overflow-auto mb-8">
+    <!-- Mostrar solo cuando no hay PQRS -->
+    <div
+      *ngIf="pqrs.length === 0"
+      class="flex flex-col items-center justify-center h-[60vh] text-gray-500"
+    >
+      <i class="fas fa-inbox text-6xl mb-4"></i>
+      <p class="text-lg font-medium">No hay PQRS disponibles</p>
+      <p class="text-sm text-gray-400">
+        Intenta refrescando la pagina o vuelve más tarde
+      </p>
+
+      <button
+        (click)="refreshTabla()"
+        class="px-4 py-2 bg-red-600 text-white rounded mt-4 font-bold"
+      >
+        Recargar
+      </button>
+    </div>
+
+    <!-- Mostrar solo cuando hay PQRS -->
+    <div *ngIf="pqrs.length > 0">
+      <!-- Barra de herramientas escritorio -->
+      <div class="hidden lg:block p-5 border-b border-gray-200 bg-gray-50">
+        <div
+          class="flex flex-col md:flex-row gap-4 items-center justify-between"
+        >
+          <!-- Buscador -->
+          <div class="relative w-full md:w-80">
+            <span
+              class="absolute inset-y-0 left-3 flex items-center text-gray-400"
+            >
+              <i class="fas fa-search text-sm"></i>
+            </span>
+            <input
+              type="text"
+              placeholder="Buscar ID, cliente o descripción"
+              [(ngModel)]="searchTerm"
+              (ngModelChange)="filterPQRS()"
+              class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all duration-200"
+            />
+          </div>
+
+          <!-- Filtros -->
+          <div class="flex gap-3 flex-wrap items-center">
+            <select
+              [(ngModel)]="filtroEstado"
+              (change)="filterPQRS()"
+              class="pl-4 pr-6 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-700 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 cursor-pointer transition-all duration-200"
+            >
+              <option value="" selected>Todos los estados</option>
+              <option *ngIf="currentUser.rol === 'ADMIN'" value="pendiente">
+                Pendiente
+              </option>
+              <option *ngIf="currentUser.rol === 'ADMIN'" value="">
+                En proceso
+              </option>
+              <option value="proceso">En proceso</option>
+              <option value="confirmado">Confirmado</option>
+              <option value="finalizado">Finalizado</option>
+            </select>
+
+            <select
+              [(ngModel)]="filtroTipo"
+              (change)="filterPQRS()"
+              class="pl-4 pr-6 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-700 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 cursor-pointer transition-all duration-200"
+            >
+              <option value="" selected>Todos los tipos</option>
+              <option value="peticion">Petición</option>
+              <option value="queja">Queja</option>
+              <option value="reclamo">Reclamo</option>
+              <option value="sugerencia">Sugerencia</option>
+            </select>
+
+            <button
+              (click)="refreshTabla()"
+              class="flex items-center gap-2 px-5 py-2.5 border border-gray-300 bg-white text-gray-700 rounded-xl text-sm shadow-sm hover:bg-gray-100 hover:shadow-md transition-all duration-200"
+            >
+              <i class="fa-solid fa-arrows-rotate"></i>
+              Recargar
+            </button>
+
+            <button
+              (click)="exportToExcel()"
+              class="flex items-center gap-2 px-5 py-2.5 border border-gray-300 bg-white text-gray-700 rounded-xl text-sm shadow-sm hover:bg-gray-100 hover:shadow-md transition-all duration-200"
+            >
+              <i class="fa-solid fa-download"></i>
+              <span>Exportar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla para escritorio -->
+      <div class="hidden lg:block overflow-x-auto px-2">
+        <table class="w-full text-sm border-t rounded-2xl overflow-hidden">
+          <thead>
+            <tr class="bg-linear-to-r from-brand-800 to-brand-700 text-white">
+              <th
+                class="px-3 py-4 text-left text-xs font-semibold uppercase tracking-wider"
+              >
+                <div class="flex items-center gap-1">
+                  <i class="fas fa-hashtag text-xs"></i>
+                  Consecutivo
+                </div>
+              </th>
+              <th
+                class="px-3 py-4 text-left text-xs font-semibold uppercase tracking-wider"
+              >
+                <div class="flex items-center gap-1">
+                  <i class="fas fa-tag text-xs"></i>
+                  Tipo
+                </div>
+              </th>
+              <th
+                class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider"
+              >
+                <div class="flex items-center gap-1">
+                  <i class="fas fa-calendar text-xs"></i>
+                  Fecha
+                </div>
+              </th>
+              <th
+                class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider"
+              >
+                <div class="flex items-center gap-1">
+                  <i class="fas fa-user text-xs"></i>
+                  Solicitante
+                </div>
+              </th>
+              <th
+                class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider"
+              >
+                <div class="flex items-center gap-1">
+                  <i class="fas fa-chart-bar text-xs"></i>
+                  Estado
+                </div>
+              </th>
+              <th class="px-3 py-2">Confirmación</th>
+              <th
+                class="py-2 text-left text-xs font-semibold uppercase tracking-wider"
+              >
+                <div class="flex items-center justify-center gap-1">
+                  <i class="fas fa-cog text-xs"></i>
+                  Acciones
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr
+              *ngFor="let item of filteredPQRS"
+              class="hover:bg-brand-50 transition-colors duration-150"
+            >
+              <td class="px-3 py-2">
+                <span
+                  class="flex items-center justify-center font-medium text-red-700"
+                >
+                  {{ item.id }}
+                </span>
+              </td>
+              <!-- Tipo -->
+              <td class="px-3 py-2">
+                <span
+                  class="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-red-50 border border-red-100 text-red-700 rounded"
+                >
+                  {{ item.tipo }}
+                </span>
+              </td>
+
+              <!-- Fecha -->
+              <td class="px-3 py-2 text-gray-600">
+                {{ item.fecha_creacion }}
+              </td>
+
+              <!-- Solicitante -->
+              <td class="px-3 py-2 font-medium text-gray-900">
+                {{ item.solicitante }}
+              </td>
+
+              <!-- Estado -->
+              <td class="px-3 py-2">
+                <span
+                  class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded border"
+                  [ngClass]="{
+                    'text-emerald-700 bg-emerald-50 border-emerald-500':
+                      item.estado === 'RESUELTO',
+                    'text-amber-700 bg-amber-50 border-amber-500':
+                      item.estado === 'EN PROCESO',
+                    'text-yellow-900 bg-yellow-50 border-yellow-500':
+                      item.estado === 'CORRECCION',
+                    'text-red-700 bg-red-50 border-red-500':
+                      item.estado === 'PENDIENTE',
+                    'text-red-900 bg-red-50 border-red-500':
+                      item.estado === 'RECHAZADO',
+                    'text-emerald-900 bg-emerald-50 border-emerald-500':
+                      item.estado === 'CONFIRMADO',
+                    'text-blue-900 bg-blue-50 border-blue-500':
+                      item.estado === 'FINALIZADO',
+                  }"
+                >
+                  <span
+                    class="animate-pulse w-1.5 h-1.5 rounded-full"
+                    [ngClass]="{
+                      'bg-emerald-500': item.estado === 'RESUELTO',
+                      'bg-amber-600': item.estado === 'EN PROCESO',
+                      'bg-yellow-600': item.estado === 'CORRECCION',
+                      'bg-red-500': item.estado === 'PENDIENTE',
+                      'bg-red-900': item.estado === 'RECHAZADO',
+                      'bg-emerald-700': item.estado === 'CONFIRMADO',
+                      'bg-blue-700': item.estado === 'FINALIZADO',
+                    }"
+                  >
+                  </span>
+                  {{ item.estado }}
+                </span>
+              </td>
+              <!-- Confirmación -->
+              <td class="px-3 py-2 text-center">
+                <!-- Pendiente -->
+                <span
+                  *ngIf="asignacionPendiente(item)"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 text-xs italic font-medium text-gray-500 bg-gray-100 border border-gray-200 rounded-full"
+                >
+                  <i class="fas fa-hourglass-half text-[10px]"></i>
+                  Pendiente
+                </span>
+
+                <!-- Confirmada -->
+                <span
+                  *ngIf="asignacionConfirmada(item)"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold text-green-700 bg-green-50 border border-green-200 rounded-full"
+                >
+                  <i class="fas fa-check-circle text-[10px]"></i>
+                  Confirmada
+                </span>
+
+                <!-- Rechazada -->
+                <span
+                  *ngIf="asignacionRechazada(item)"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-full"
+                >
+                  <i class="fas fa-times-circle text-[10px]"></i>
+                  Rechazada
+                </span>
+              </td>
+              <!-- Acciones -->
+              <td class="py-2 flex items-center justify-center gap-1">
+                <!-- Detalles -->
+                <button
+                  (click)="abrirDetalles(item.id)"
+                  class="p-1.5 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-100 transition-all duration-200"
+                  title="Ver"
+                >
+                  <i class="fas fa-eye text-xs"></i>
+                </button>
+
+                <!-- Observaciones -->
+                <button
+                  (click)="verObservaciones(item.id)"
+                  class="p-1.5 rounded-md bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200 transition-all"
+                  title="Observaciones"
+                >
+                  <i class="fa-regular fa-comment-dots text-xs"></i>
+                </button>
+
+                <!-- Asignar -->
+                <button
+                  *ngIf="puedeAsignar(item)"
+                  (click)="abrirAsignar(item.id)"
+                  class="p-1.5 rounded-md bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200 transition-all"
+                  title="Asignar"
+                >
+                  <i class="fas fa-edit text-xs"></i>
+                </button>
+
+                <!-- Confirmar -->
+                <button
+                  *ngIf="puedeConfirmar(item) && asignacionPendiente(item)"
+                  (click)="abrirModalConfirmacionRechazo(item.id, true)"
+                  class="p-1.5 rounded-md border transition-all duration-200"
+                  [ngClass]="{
+                    'bg-green-50 text-green-600 hover:bg-green-100 border-green-200':
+                      item.estado !== 'CORRECCION',
+                    'bg-amber-50 text-amber-600 hover:bg-amber-100 border-amber-200':
+                      item.estado === 'CORRECCION',
+                  }"
+                  [title]="
+                    item.estado === 'CORRECCION'
+                      ? 'Confirmar corrección'
+                      : 'Confirmar asignación'
+                  "
+                >
+                  <i
+                    class="text-xs"
+                    [ngClass]="
+                      item.estado === 'CORRECCION'
+                        ? 'fas fa-wrench'
+                        : 'fas fa-check'
+                    "
+                  >
+                  </i>
+                </button>
+
+                <!-- Rechazar -->
+                <button
+                  *ngIf="puedeRechazar(item) && asignacionPendiente(item)"
+                  (click)="abrirModalConfirmacionRechazo(item.id, false)"
+                  class="p-1.5 rounded-md bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-all"
+                  title="Rechazar asignación"
+                >
+                  <i class="fas fa-times text-xs"></i>
+                </button>
+
+                <!-- Botón Finalizar (para Gerencia y Desarrollo Negocios) -->
+                <button
+                  *ngIf="puedeCorregir(item)"
+                  (click)="abrirModalCorreccion(item.id)"
+                  class="p-1.5 rounded-md bg-amber-50 text-amber-600 hover:bg-amber-100 border border-amber-200 transition-all"
+                  title="Enviar a corrección"
+                >
+                  <i class="fa-solid fa-arrow-rotate-left text-xs"></i>
+                </button>
+
+                <!-- Botón Finalizar (para Gerencia y Desarrollo Negocios) -->
+                <button
+                  *ngIf="puedeFinalizar(item)"
+                  (click)="abrirModalFinalizar(item.id)"
+                  class="p-1.5 rounded-md bg-purple-50 text-green-600 hover:bg-emerald-100 border border-green-200 transition-all"
+                  title="Finalizar PQRS y enviar correo"
+                >
+                  <i class="fas fa-paper-plane"></i>
+                </button>
+
+                <!-- Estado -->
+                <!-- <span *ngIf="asignacionConfirmada(item)" class="text-green-600 text-sm">
+                  <i class="fas fa-check-circle"></i>
+                </span>
+                <span *ngIf="asignacionRechazada(item)" class="text-red-600 text-sm">
+                  <i class="fas fa-times-circle"></i>
+                </span> -->
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Vista móvil -->
+      <!-- Barra de herramientas móvil -->
+      <div class="lg:hidden block p-5 border-b border-gray-200 bg-gray-50">
+        <div class="flex flex-col gap-4">
+          <div class="relative w-full">
+            <span
+              class="absolute inset-y-0 left-3 flex items-center text-gray-400"
+            >
+              <i class="fas fa-search text-sm"></i>
+            </span>
+            <input
+              type="text"
+              placeholder="Buscar consecutivo, cliente o fecha"
+              class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all duration-200"
+            />
+          </div>
+
+          <!-- Filtros -->
+          <div class="flex flex-col gap-3">
+            <select
+              class="w-full pl-4 pr-6 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-700 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 cursor-pointer transition-all duration-200"
+            >
+              <option value="">Todos los estados</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="proceso">En proceso</option>
+              <option value="resuelto">Resuelto</option>
+              <option value="cerrado">Cerrado</option>
+            </select>
+
+            <div class="grid grid-cols-2 gap-2">
+              <select
+                class="pl-4 pr-6 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-700 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 cursor-pointer transition-all duration-200"
+              >
+                <option value="">Todos los tipos</option>
+                <option value="peticion">Petición</option>
+                <option value="queja">Queja</option>
+                <option value="reclamo">Reclamo</option>
+                <option value="sugerencia">Sugerencia</option>
+              </select>
+              <button
+                class="flex items-center gap-2 px-5 py-2.5 border border-gray-300 bg-white text-gray-700 rounded-xl text-sm shadow-sm hover:bg-gray-100 hover:shadow-md transition-all duration-200"
+              >
+                <i class="fa-solid fa-download"></i>
+                <span>Exportar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjetas móviles -->
+      <div class="lg:hidden p-4 space-y-4">
+        <div
+          *ngFor="let item of filteredPQRS"
+          class="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-shadow overflow-hidden"
+        >
+          <!-- Cabecera con ID, tipo y estado -->
+          <div
+            class="bg-linear-to-r from-brand-700 to-brand-500 hover:from-brand-800 hover:to-brand-700 transition-colors px-4 py-3 flex items-center justify-between gap-3"
+          >
+            <!-- ID y tipo -->
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+              <span
+                class="w-10 h-10 rounded-lg bg-white/30 flex items-center justify-center text-white font-bold text-sm"
+              >
+                {{ item.id | number: "2.0" }}
+              </span>
+              <span class="block text-sm font-semibold text-white truncate">
+                {{ item.tipo }}
+              </span>
+            </div>
+
+            <!-- Estado -->
+            <span
+              class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded border"
+              [ngClass]="{
+                'text-emerald-700 bg-emerald-50 border-emerald-500':
+                  item.estado === 'RESUELTO',
+                'text-amber-700 bg-amber-50 border-amber-500':
+                  item.estado === 'EN PROCESO',
+                'text-yellow-900 bg-yellow-50 border-yellow-500':
+                  item.estado === 'CORRECCION',
+                'text-red-700 bg-red-50 border-red-500':
+                  item.estado === 'PENDIENTE',
+                'text-red-900 bg-red-50 border-red-500':
+                  item.estado === 'RECHAZADO',
+                'text-emerald-900 bg-emerald-50 border-emerald-500':
+                  item.estado === 'CONFIRMADO',
+                'text-blue-900 bg-blue-50 border-blue-500':
+                  item.estado === 'FINALIZADO',
+              }"
+            >
+              <span
+                class="animate-pulse w-1.5 h-1.5 rounded-full"
+                [ngClass]="{
+                  'bg-emerald-500': item.estado === 'RESUELTO',
+                  'bg-amber-600': item.estado === 'EN PROCESO',
+                  'bg-yellow-600': item.estado === 'CORRECCION',
+                  'bg-red-500': item.estado === 'PENDIENTE',
+                  'bg-red-900': item.estado === 'RECHAZADO',
+                  'bg-emerald-700': item.estado === 'CONFIRMADO',
+                  'bg-blue-700': item.estado === 'FINALIZADO',
+                }"
+              >
+              </span>
+              {{ item.estado }}
+            </span>
+          </div>
+
+          <div class="p-4 space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <p
+                  class="text-xs text-gray-500 font-semibold uppercase tracking-wide mb-1"
+                >
+                  Solicitante
+                </p>
+                <p class="text-sm text-gray-900 font-medium truncate">
+                  {{ item.solicitante }}
+                </p>
+              </div>
+              <div>
+                <p
+                  class="text-xs text-gray-500 font-semibold uppercase tracking-wide mb-1"
+                >
+                  Descripción
+                </p>
+                <p class="text-sm text-gray-900 font-medium truncate">
+                  {{ item.subtipo }}
+                </p>
+              </div>
+              <div class="col-span-2">
+                <p class="text-xs text-gray-400 font-medium">
+                  {{ item.fecha_creacion }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="grid grid-cols-2 gap-2 pt-3 border-t border-gray-100">
+              <button
+                (click)="abrirDetalles(item.id)"
+                class="p-1.5 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-100 transition-all duration-200"
+                title="Ver"
+              >
+                <i class="fas fa-eye text-xs"></i>
+              </button>
+
+              <!-- Observaciones -->
+              <button
+                (click)="verObservaciones(item.id)"
+                class="p-1.5 rounded-md bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200 transition-all"
+                title="Observaciones"
+              >
+                <i class="fa-regular fa-comment-dots text-xs"></i>
+              </button>
+
+              <!-- Asignar -->
+              <button
+                *ngIf="puedeAsignar(item)"
+                (click)="abrirAsignar(item.id)"
+                class="p-1.5 rounded-md bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200 transition-all"
+                title="Asignar"
+              >
+                <i class="fas fa-edit text-xs"></i>
+              </button>
+
+              <!-- Confirmar -->
+              <button
+                *ngIf="puedeConfirmar(item) && asignacionPendiente(item)"
+                (click)="abrirModalConfirmacionRechazo(item.id, true)"
+                class="p-1.5 rounded-md border transition-all duration-200"
+                [ngClass]="{
+                  'bg-green-50 text-green-600 hover:bg-green-100 border-green-200':
+                    item.estado !== 'CORRECCION',
+                  'bg-amber-50 text-amber-600 hover:bg-amber-100 border-amber-200':
+                    item.estado === 'CORRECCION',
+                }"
+                [title]="
+                  item.estado === 'CORRECCION'
+                    ? 'Confirmar corrección'
+                    : 'Confirmar asignación'
+                "
+              >
+                <i
+                  class="text-xs"
+                  [ngClass]="
+                    item.estado === 'CORRECCION'
+                      ? 'fas fa-wrench'
+                      : 'fas fa-check'
+                  "
+                >
+                </i>
+              </button>
+
+              <!-- Rechazar -->
+              <button
+                *ngIf="puedeRechazar(item) && asignacionPendiente(item)"
+                (click)="abrirModalConfirmacionRechazo(item.id, false)"
+                class="p-1.5 rounded-md bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-all"
+                title="Rechazar asignación"
+              >
+                <i class="fas fa-times text-xs"></i>
+              </button>
+
+              <button
+                *ngIf="puedeCorregir(item)"
+                (click)="abrirModalCorreccion(item.id)"
+                class="p-1.5 rounded-md bg-amber-50 text-amber-600 hover:bg-amber-100 border border-amber-200 transition-all"
+                title="Enviar a corrección"
+              >
+                <i class="fa-solid fa-arrow-rotate-left text-xs"></i>
+              </button>
+
+              <!-- Botón Finalizar (para Gerencia y Desarrollo Negocios) -->
+              <button
+                *ngIf="puedeFinalizar(item)"
+                (click)="abrirModalFinalizar(item.id)"
+                class="p-1.5 rounded-md bg-purple-50 text-purple-600 hover:bg-purple-100 border border-purple-200 transition-all"
+                title="Finalizar PQRS y enviar correo"
+              >
+                <i class="fas fa-flag-checkered text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pie de página (paginación) - Solo cuando hay PQRS -->
+      <div class="px-5 py-4 border-t border-gray-200 bg-white">
+        <div
+          class="flex flex-col sm:flex-row items-center justify-between gap-4"
+        >
+          <!-- Texto de paginación -->
+          <div class="text-sm text-gray-700">
+            Mostrando
+            <span class="font-semibold text-gray-900">{{
+              (page - 1) * limit + 1
+            }}</span>
+            a
+            <span class="font-semibold text-gray-900">{{
+              Math.min(page * limit, total)
+            }}</span>
+            de
+            <span class="font-semibold text-gray-900">{{ total }}</span>
+            registros
+          </div>
+
+          <!-- Botones de paginación -->
+          <div class="flex items-center gap-2">
+            <button
+              (click)="cambiarPagina(page - 1)"
+              [disabled]="page === 1"
+              class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            >
+              <i class="fas fa-chevron-left"></i>
+            </button>
+
+            <button
+              *ngFor="let p of pageNumbers"
+              (click)="cambiarPagina(p)"
+              [class.bg-gray-900]="p === page"
+              [class.text-white]="p === page"
+              [class.text-gray-700]="p !== page"
+              class="px-3 py-1 rounded-lg hover:bg-gray-600 transition"
+            >
+              {{ p }}
+            </button>
+
+            <button
+              (click)="cambiarPagina(page + 1)"
+              [disabled]="page >= totalPages"
+              class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            >
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modales  -->
+<app-modals
+  [overflow]="'overflow-y-auto'"
+  [isVisible]="isModalVisible"
+  [title]="'Detalles del Consecutivo : ' + (pqrsSeleccionado?.data?.id || '')"
+  (close)="closeModal()"
+  (confirm)="onConfirm()"
+  [showFooter]="false"
+>
+  <div *ngIf="pqrsSeleccionado?.data" class="hover:cursor-default space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <!-- Tipo -->
+      <div class="space-y-1">
+        <p class="text-xs font-bold text-black uppercase tracking-wider">
+          Tipo
+        </p>
+        <p class="text-sm font-semibold text-gray-900">
+          {{ pqrsSeleccionado.data.tipo }}
+        </p>
+      </div>
+
+      <!-- Fecha de Creación -->
+      <div class="space-y-1">
+        <p class="text-xs font-bold text-black uppercase tracking-wider">
+          Fecha de Creación
+        </p>
+        <p class="text-sm text-gray-900">
+          {{ pqrsSeleccionado.data.fecha_creacion | date: "dd/MM/yyyy" }}
+        </p>
+      </div>
+
+      <!-- Estado (sin cambios según solicitud) -->
+      <div class="space-y-1">
+        <p class="text-xs font-bold text-black uppercase tracking-wider">
+          Estado
+        </p>
+        <span
+          class="inline-flex items-center gap-2 px-3 py-1 text-xs font-semibold rounded-full border"
+          [ngClass]="{
+            'text-emerald-700 bg-emerald-100 border-emerald-200':
+              pqrsSeleccionado.data.estado === 'RESUELTO',
+            ' text-green-700 bg-green-50 border border-green-200':
+              pqrsSeleccionado.data.estado === 'CONFIRMADO',
+            'text-amber-700 bg-amber-100 border-amber-200':
+              pqrsSeleccionado.data.estado === 'EN PROCESO',
+            'text-red-700 bg-red-100 border-red-200':
+              pqrsSeleccionado.data.estado === 'PENDIENTE',
+            'text-blue-700 bg-blue-100 border-blue-200':
+              pqrsSeleccionado.data.estado === 'FINALIZADO',
+          }"
+        >
+          <span
+            class="animate-pulse w-2 h-2 rounded-full"
+            [ngClass]="{
+              'bg-emerald-500': pqrsSeleccionado.data.estado === 'RESUELTO',
+              ' bg-green-500': pqrsSeleccionado.data.estado === 'CONFIRMADO',
+              'bg-amber-500': pqrsSeleccionado.data.estado === 'EN PROCESO',
+              'bg-red-500': pqrsSeleccionado.data.estado === 'PENDIENTE',
+              'bg-blue-500': pqrsSeleccionado.data.estado === 'FINALIZADO',
+            }"
+          ></span>
+          {{ pqrsSeleccionado.data.estado }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Sección de descripción más sobria -->
+    <div class="space-y-1">
+      <p class="text-xs font-bold text-black uppercase tracking-wider">
+        Descripción
+      </p>
+      <p class="text-sm text-gray-900">{{ pqrsSeleccionado.data.subtipo }}</p>
+    </div>
+
+    <!-- Información del solicitante con diseño profesional -->
+    <div class="space-y-1">
+      <p class="text-xs font-bold text-black uppercase tracking-wider">
+        Información del Solicitante
+      </p>
+
+      <div class="space-y-1">
+        <div class="flex items-baseline gap-2">
+          <span class="text-xs font-bold text-black min-w-20">Nombre:</span>
+          <span class="text-sm text-gray-900">{{
+            pqrsSeleccionado.data.solicitante
+          }}</span>
+        </div>
+
+        <div class="flex items-baseline gap-2">
+          <span class="text-xs font-bold text-black min-w-20">Documento:</span>
+          <span class="text-sm text-gray-900">
+            {{
+              pqrsSeleccionado.data.abreviatura_tipo_documento
+                ? pqrsSeleccionado.data.abreviatura_tipo_documento + "-"
+                : ""
+            }}
+            {{ pqrsSeleccionado.data.documento || "No registrado" }}
+          </span>
+        </div>
+
+        <div class="flex items-baseline gap-2">
+          <span class="text-xs font-bold text-black min-w-20">Teléfono:</span>
+          <span class="text-sm text-gray-900">{{
+            pqrsSeleccionado.data.telefono || "No registrado"
+          }}</span>
+        </div>
+
+        <div class="flex items-baseline gap-2">
+          <span class="text-xs font-bold text-black min-w-20">Correo:</span>
+          <span class="text-sm text-gray-900">{{
+            pqrsSeleccionado.data.correo
+          }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="space-y-1">
+      <p class="text-xs font-bold text-black uppercase tracking-wider">
+        Responsable Asignado
+      </p>
+
+      <div class="grid grid-cols-[120px_1fr] gap-x-2">
+        <span class="text-xs font-bold text-black">Nombre:</span>
+        <span
+          class="text-sm"
+          [ngClass]="{
+            'text-gray-400 italic':
+              !pqrsSeleccionado.data.responsable ||
+              pqrsSeleccionado.data.responsable === 'Sin asignación',
+          }"
+        >
+          {{ pqrsSeleccionado.data.responsable || "Sin asignación" }}
+        </span>
+
+        <span class="text-xs font-bold text-black">ID Responsable:</span>
+        <span class="text-sm text-gray-900">
+          {{ pqrsSeleccionado.data.id_responsable || "No asignado" }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Motivo con diseño minimalista -->
+    <div
+      *ngIf="pqrsSeleccionado.data.motivo"
+      class="space-y-1 border-b border-gray-200"
+    >
+      <p class="text-xs font-bold text-black uppercase tracking-wider">
+        Motivo
+        <span class="italic text-[0.60rem] text-gray-500"
+          >(Se puede seleccionar texto)</span
+        >
+      </p>
+      <div class="mt-2">
+        <textarea
+          class="hover:cursor-not-allowed w-full h-24 p-2 text-sm text-gray-900 bg-gray-50 border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-gray-300 resize-none overflow-y-auto touch-pan-y"
+          [value]="pqrsSeleccionado.data.motivo"
+          readonly
+        >
+        </textarea>
+      </div>
+    </div>
+
+    <!-- Botón más profesional y sobrio -->
+    <button
+      (click)="verArchivos(pqrsSeleccionado)"
+      class="w-full px-5 py-3 bg-gray-900 text-white text-sm font-bold rounded-lg hover:bg-gray-800 active:bg-gray-950 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 duration-200 flex items-center gap-2.5 justify-center group shadow-sm group-hover:scale-110 transition-transform"
+    >
+      <i class="fa-regular fa-folder-open text-base"></i>
+      <span>Ver Archivos Adjuntos</span>
+      <span class="px-2 py-0.5 bg-white/20 rounded-md text-xs font-bold">
+        {{
+          (pqrsSeleccionado.data.archivos_cliente?.length || 0) +
+            (pqrsSeleccionado.data.archivos_adjuntos?.length || 0)
+        }}
+      </span>
+    </button>
+  </div>
+</app-modals>
+
+<app-modals
+  [overflow]="'overflow-y-auto'"
+  [showFooter]="false"
+  [isVisible]="isFileModalVisible"
+  [title]="'Archivos Adjuntos'"
+  (close)="closeFileModal()"
+>
+  <div *ngIf="archivosPQRS.length > 0" class="p-3 md:p-4">
+    <!-- Indicador de archivo actual -->
+    <div
+      class="flex flex-col md:flex-row md:justify-between md:items-center mb-3 gap-1"
+    >
+      <div class="text-xs md:text-sm text-gray-600">
+        Archivo {{ archivoActualIndex + 1 }} de {{ archivosPQRS.length }}
+      </div>
+      <div
+        class="text-xs md:text-sm font-medium text-gray-800 max-w-50 md:max-w-xs"
+      >
+        {{ truncarNombre(archivoActual?.nombre_archivo, 20) }}
+      </div>
+    </div>
+
+    <!-- Carrusel -->
+    <div class="relative mb-4">
+      <!-- Flechas -->
+      <div
+        *ngIf="archivosPQRS.length > 1"
+        class="absolute inset-0 flex justify-between items-center px-1 z-10"
+      >
+        <button
+          (click)="anteriorArchivo()"
+          class="bg-gray-800 text-white p-2 md:p-3 rounded-full hover:cursor-pointer hover:bg-gray-900 disabled:opacity-40"
+        >
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <button
+          (click)="siguienteArchivo()"
+          class="bg-gray-800 text-white p-2 md:p-3 rounded-full hover:cursor-pointer hover:bg-gray-900 disabled:opacity-40"
+        >
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <!-- Vista archivo -->
+      <div
+        class="bg-gray-100 rounded-lg p-4 flex items-center justify-center h-65 md:h-55"
+      >
+        <!-- Imagen -->
+        <div *ngIf="esImagen" class="w-full relative">
+          <img
+            [src]="obtenerUrlArchivo(archivoActual.ruta_archivo)"
+            [alt]="archivoActual.nombre_archivo"
+            class="max-w-full max-h-50 md:max-h-50 mx-auto rounded-xl shadow-lg object-contain cursor-zoom-in transition-transform duration-200 hover:scale-[1.02]"
+            title="Haz clic para ver en grande"
+          />
+          <!-- Icono de zoom para indicar que es clickeable -->
+          <div
+            (click)="abrirImagenGrande(archivoActual.ruta_archivo)"
+            class="z-100 absolute bottom-3 right-3 bg-black/70 text-white p-2 rounded-full"
+          >
+            <i class="fas fa-search-plus text-xl"></i>
+          </div>
+        </div>
+
+        <!-- PDF -->
+        <div *ngIf="esPDF" class="w-full mx-auto text-center">
+          <div class="bg-white p-6 rounded-lg shadow-md">
+            <i
+              class="fas fa-file-pdf text-5xl md:text-6xl text-red-500 mb-3"
+            ></i>
+            <p class="text-gray-700 text-sm md:text-base">
+              {{ truncarNombre(archivoActual.nombre_archivo, 20) }}
+            </p>
+            <p class="text-xs text-gray-500">
+              Haz clic en “Abrir PDF” para verlo
+            </p>
+          </div>
+        </div>
+
+        <!-- Otros archivos -->
+        <div *ngIf="!esImagen && !esPDF" class="text-center max-w-57.5 mx-auto">
+          <i class="fas fa-file text-5xl text-gray-400 mb-2"></i>
+          <p class="text-gray-700 text-sm md:text-base">
+            {{ truncarNombre(archivoActual.nombre_archivo, 20) }}
+          </p>
+          <p class="text-xs text-gray-500 mt-1">No se puede previsualizar</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Galería -->
+    <div *ngIf="archivosPQRS.length > 1" class="mb-4">
+      <p class="text-xs md:text-sm font-medium text-gray-700 mb-1">Galería:</p>
+
+      <div class="flex overflow-x-auto space-x-2 pb-2">
+        <button
+          *ngFor="let archivo of archivosPQRS; let i = index"
+          (click)="archivoActualIndex = i; cargarArchivoActual()"
+          class="shrink-0 w-14 h-14 md:w-16 md:h-16 border-2 rounded-lg overflow-hidden"
+          [class.border-blue-500]="i === archivoActualIndex"
+          [class.border-gray-300]="i !== archivoActualIndex"
+        >
+          <!-- Miniatura imagen -->
+          <div
+            *ngIf="determinarTipoArchivo(archivo.nombre_archivo) === 'imagen'"
+            class="w-full h-full bg-gray-200 flex items-center justify-center"
+          >
+            <img
+              [src]="obtenerUrlArchivo(archivo.ruta_archivo)"
+              [alt]="archivo.nombre_archivo"
+              class="w-full h-full object-cover"
+            />
+          </div>
+
+          <!-- Miniatura archivo -->
+          <div
+            *ngIf="
+              determinarTipoArchivo(archivo.nombre_archivo) === 'documento'
+            "
+            class="w-full h-full bg-gray-100 flex items-center justify-center"
+          >
+            <i class="fas fa-file text-gray-500 text-lg"></i>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Botones -->
+    <div class="grid grid-cols-2 gap-3 md:gap-4 mt-4">
+      <button
+        (click)="
+          descargarArchivo(
+            archivoActual.ruta_archivo,
+            archivoActual.nombre_archivo
+          )
+        "
+        class="px-4 py-2 text-white rounded-lg hover:bg-gray-600 bg-green-700 flex items-center justify-center gap-2"
+      >
+        <i class="fas fa-download"></i> Descargar
+      </button>
+
+      <!-- <a *ngIf="esImagen" [href]="pqrsService.getFileUrl(archivoActual.ruta_archivo)" target="_blank"
+        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2">
+        <i class="fas fa-external-link-alt"></i> Abrir imagen
+      </a>
+
+      <a *ngIf="esPDF" [href]="pqrsService.getFileUrl(archivoActual.ruta_archivo)" target="_blank"
+        class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 flex items-center justify-center gap-2">
+        <i class="fas fa-file-pdf"></i> Abrir PDF
+      </a> -->
+
+      <button
+        *ngIf="archivosPQRS.length > 1"
+        (click)="descargarTodosArchivos()"
+        class="px-4 py-2 text-white rounded-lg hover:bg-gray-900 bg-purple-700 flex items-center justify-center gap-2"
+      >
+        <i class="fas fa-download"></i> Descargar todos
+      </button>
+    </div>
+  </div>
+
+  <!-- Sin archivos -->
+  <div *ngIf="archivosPQRS.length === 0" class="p-6 text-center text-gray-500">
+    <i class="fas fa-folder-open text-4xl mb-3"></i>
+    <p>No hay archivos para mostrar</p>
+  </div>
+</app-modals>
+
+<app-modals
+  [overflow]="'overflow-y-auto'"
+  [isVisible]="isModalAsignarVisible"
+  [title]="'¿A quién deseas asignar este PQRS? '"
+  (close)="cerrarModalAsignar()"
+  (confirm)="asignarPQRS()"
+>
+  <div *ngIf="pqrsParaAsignar?.data" class="flex flex-col gap-2 pt-4">
+    <h3 class="text-sm font-bold">Radicado: {{ pqrsParaAsignar?.data?.id }}</h3>
+    <!-- Información del PQRS -->
+    <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+      <p class="text-sm text-gray-700">
+        <strong class="text-gray-800">Solicitante:</strong>
+        {{ pqrsParaAsignar.data.solicitante }}
+      </p>
+
+      <p class="text-sm text-gray-700">
+        <strong class="text-gray-800">Tipo:</strong>
+        {{ pqrsParaAsignar.data.tipo }}
+      </p>
+
+      <p class="text-sm text-gray-700">
+        <strong class="text-gray-800">Descripción:</strong>
+        {{ pqrsParaAsignar.data.subtipo }}
+      </p>
+    </div>
+
+    <!-- Label -->
+    <label class="text-sm font-semibold text-gray-700">
+      Seleccionar area responsable
+    </label>
+
+    <!-- Contenedor del select -->
+    <div class="relative group">
+      <!-- Icono izquierdo -->
+      <i
+        class="fa-solid fa-id-card absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#F56C23] transition-colors"
+      ></i>
+
+      <!-- Select -->
+      <select
+        [(ngModel)]="usuarioSeleccionadoId"
+        class="w-full pl-10 pr-10 py-3 bg-white border border-gray-300 rounded-xl hover:border-gray-400 cursor-pointer appearance-none text-sm focus:ring-2 focus:ring-[#F56C23] focus:border-[#F56C23] transition-all"
+      >
+        <option [ngValue]="null" disabled>Seleccione una opción</option>
+
+        <option
+          *ngFor="let usuario of usuariosResponsables"
+          [ngValue]="usuario.id"
+        >
+          {{ usuario.nombre }} - {{ usuario.rol }}
+        </option>
+      </select>
+
+      <!-- Icono flecha -->
+      <i
+        class="fa-solid fa-chevron-down text-sm absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+      ></i>
+    </div>
+  </div>
+</app-modals>
+
+<app-modals
+  [overflow]="'overflow-y-auto'"
+  [isVisible]="isModalOtroVisible"
+  [title]="modalTitle"
+  (close)="cerrarModalOtro()"
+  [showFooter]="false"
+  [maxWidth]="'max-w-3xl'"
+>
+  <div class="text-sm text-gray-700 space-y-4">
+    <!-- Mensaje principal -->
+    <p class="font-semibold text-lg text-gray-900">
+      {{ modalMessage }}
+    </p>
+
+    <!-- Textarea respuesta / observación -->
+    <div *ngIf="mostrarTextarea" class="mb-4">
+      <label class="block mb-1 font-semibold text-gray-900">
+        {{ esConfirmacion ? "Respuesta del cliente:" : "Observación:" }}
+      </label>
+
+      <textarea
+        [(ngModel)]="textoRespuesta"
+        (input)="validarTexto()"
+        rows="4"
+        class="w-full p-4 border rounded-xl resize-none transition-colors shadow-sm bg-gray-50 placeholder-gray-400"
+        [ngClass]="{
+          'border-red-500 focus:ring-red-500': excedeLimite,
+          'border-gray-300': !excedeLimite,
+        }"
+        [attr.maxlength]="esConfirmacion ? 600 : 150"
+        [placeholder]="
+          esConfirmacion
+            ? 'Ingrese la respuesta para el cliente...'
+            : 'Ingrese la observación del rechazo...'
+        "
+        required
+      >
+      </textarea>
+
+      <!-- Ayuda + contador -->
+      <div class="flex justify-between mt-1 text-xs">
+        <span class="text-gray-500">
+          {{
+            esConfirmacion
+              ? "Esta respuesta será visible para el cliente."
+              : "Esta observación quedará registrada en el sistema."
+          }}
+        </span>
+
+        <span
+          [ngClass]="{
+            'text-red-600 font-semibold': excedeLimite,
+            'text-gray-500': !excedeLimite,
+          }"
+        >
+          {{ textoRespuesta.length }}/{{ esConfirmacion ? 600 : 150 }}
+        </span>
+      </div>
+
+      <!-- Error -->
+      <p
+        *ngIf="excedeLimite"
+        class="mt-1 text-xs text-red-600 font-medium flex items-center gap-1"
+      >
+        <i class="fas fa-exclamation-circle"></i>
+        Máximo {{ esConfirmacion ? 600 : 150 }} caracteres permitidos.
+      </p>
+    </div>
+
+    <!-- Sección de archivos -->
+    <div *ngIf="esConfirmacion" class="mb-6 space-y-4">
+      <div
+        [ngClass]="{
+          'grid grid-cols-1 lg:grid-cols-2 gap-6':
+            archivosExistentesConfirmacion.length > 0,
+          'grid grid-cols-1 gap-6': archivosExistentesConfirmacion.length === 0,
+        }"
+      >
+        <!-- Columna 1: Subir archivos -->
+        <div>
+          <label
+            class="block mb-2 font-semibold text-gray-900 flex items-center gap-2"
+          >
+            <i class="fas fa-upload text-blue-600 text-lg"></i>
+            Nuevos archivos (máx. {{ maxArchivos }})
+          </label>
+
+          <!-- Drag & Drop -->
+          <div
+            *ngIf="espaciosDisponiblesConfirmacion > 0"
+            class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 shadow-sm"
+            (dragover)="onDragOverConfirmacion($event)"
+            (dragleave)="onDragLeaveConfirmacion($event)"
+            (drop)="onDropConfirmacion($event)"
+            (click)="fileInput.click()"
+            [class.border-blue-500]="isDraggingConfirmacion"
+            [class.bg-blue-50]="isDraggingConfirmacion"
+            [class.shadow-md]="isDraggingConfirmacion"
+          >
+            <input
+              type="file"
+              #fileInput
+              multiple
+              (change)="onFileSelectedConfirmacion($event)"
+              accept=".pdf,.jpg,.jpeg,.png,.gif,.doc,.docx,.xls,.xlsx"
+              class="hidden"
+              [disabled]="espaciosDisponiblesConfirmacion === 0"
+            />
+
+            <div class="space-y-2">
+              <i
+                class="mx-auto text-4xl fa-solid fa-cloud-arrow-up text-blue-500"
+              ></i>
+              <p class="text-sm font-medium text-gray-700">
+                Haz clic o arrastra archivos aquí
+              </p>
+              <p class="text-xs text-gray-500">
+                PDF, imágenes, Word, Excel (Máx. 10MB)
+              </p>
+            </div>
+          </div>
+
+          <!-- Archivos seleccionados -->
+          <div *ngIf="archivosConfirmacion.length > 0" class="mt-4 space-y-2">
+            <p
+              class="text-xs font-medium text-gray-600 mb-2 flex items-center gap-1"
+            >
+              <i class="fas fa-file-alt"></i>
+              {{ archivosConfirmacion.length }}/{{ maxArchivos }} archivo(s)
+              seleccionado(s)
+            </p>
+
+            <div
+              *ngFor="let file of archivosConfirmacion; let i = index"
+              class="flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-xl hover:bg-blue-100 transition-colors shadow-sm"
+            >
+              <div class="flex items-center gap-3 flex-1 min-w-0">
+                <i class="fa-solid fa-file text-blue-600"></i>
+                <div class="text-xs flex-1 min-w-0">
+                  <p
+                    class="font-medium text-gray-800 truncate"
+                    [title]="file.name"
+                  >
+                    {{ file.name }}
+                  </p>
+                  <p class="text-gray-600">
+                    {{ file.size | fileSize }}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                (click)="removerArchivoConfirmacion(i)"
+                class="ml-2 w-6 h-6 flex items-center justify-center text-red-600 hover:text-white hover:bg-red-600 rounded-full transition-colors shadow-sm"
+                title="Eliminar archivo"
+              >
+                <i class="fas fa-times text-sm"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna 2: Archivos existentes -->
+        <div *ngIf="archivosExistentesConfirmacion.length > 0">
+          <label
+            class="block mb-2 font-semibold text-gray-900 flex items-center gap-2"
+          >
+            <i class="fas fa-folder-open text-purple-600 text-lg"></i>
+            Archivos existentes
+          </label>
+
+          <div class="border border-gray-300 rounded-xl p-3 bg-gray-50">
+            <p class="text-xs text-gray-600 mb-3 flex items-center gap-1">
+              <i class="fas fa-info-circle"></i>
+              Marca los archivos que deseas eliminar
+            </p>
+
+            <div class="space-y-2 max-h-80 overflow-y-auto pr-2">
+              <div
+                *ngFor="let archivo of archivosExistentesConfirmacion"
+                class="flex items-center justify-between p-3 bg-white rounded-xl hover:shadow-md transition-shadow border"
+                [class.border-red-300]="estaMarcadoParaEliminar(archivo.id)"
+                [class.bg-red-50]="estaMarcadoParaEliminar(archivo.id)"
+                [class.border-gray-200]="!estaMarcadoParaEliminar(archivo.id)"
+              >
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                  <input
+                    type="checkbox"
+                    [checked]="estaMarcadoParaEliminar(archivo.id)"
+                    [disabled]="excedeMaximoSiCambio(archivo.id)"
+                    (change)="marcarParaEliminarArchivo(archivo.id)"
+                    class="w-4 h-4 text-red-600 rounded focus:ring-red-500 cursor-pointer"
+                  />
+
+                  <div class="flex items-center gap-2 flex-1 min-w-0">
+                    <i [class]="getIconClass(archivo.nombre_archivo)"></i>
+                    <div class="flex-1 min-w-0">
+                      <p
+                        class="text-xs font-medium text-gray-800 truncate"
+                        [title]="archivo.nombre_archivo"
+                      >
+                        {{ truncarNombre(archivo.nombre_archivo, 25) }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="flex gap-2 ml-2">
+                  <button
+                    type="button"
+                    (click)="
+                      descargarArchivo(
+                        archivo.ruta_archivo,
+                        archivo.nombre_archivo
+                      )
+                    "
+                    class="w-7 h-7 flex items-center justify-center text-blue-600 hover:bg-blue-100 rounded-xl transition-colors shadow-sm"
+                    title="Descargar"
+                  >
+                    <i class="fas fa-download text-xs"></i>
+                  </button>
+
+                  <button
+                    *ngIf="
+                      determinarTipoArchivo(archivo.nombre_archivo) === 'imagen'
+                    "
+                    type="button"
+                    (click)="abrirImagenGrande(archivo.ruta_archivo)"
+                    class="w-7 h-7 flex items-center justify-center text-purple-600 hover:bg-purple-100 rounded-xl transition-colors shadow-sm"
+                    title="Ver imagen"
+                  >
+                    <i class="fas fa-eye text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div
+              *ngIf="archivosAEliminar.length > 0"
+              class="mt-3 p-2 bg-red-100 border border-red-300 rounded-xl"
+            >
+              <p
+                class="text-xs text-red-700 font-medium flex items-center gap-1"
+              >
+                <i class="fas fa-exclamation-triangle"></i>
+                {{ archivosAEliminar.length }} archivo(s) marcado(s) para
+                eliminar
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Checkbox confirmación -->
+    <div
+      *ngIf="esConfirmacion"
+      class="mb-6 p-4 bg-gray-50 border border-gray-300 rounded-xl shadow-sm"
+    >
+      <label class="flex items-center gap-3 cursor-pointer">
+        <input
+          type="checkbox"
+          [(ngModel)]="confirmOtroArea"
+          class="w-5 h-5 text-green-600 rounded focus:ring-green-500 cursor-pointer"
+        />
+        <span class="font-medium text-gray-800"
+          >Confirmo que la asignación es correcta</span
+        >
+      </label>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-200">
+      <!-- Confirmar -->
+      <button
+        *ngIf="esConfirmacion"
+        (click)="procesarConfirmacion()"
+        [disabled]="!confirmOtroArea || !textoRespuesta.trim() || excedeLimite"
+        class="flex-1 bg-green-600 text-white py-3 px-4 rounded-xl font-medium hover:bg-green-700 active:bg-green-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+      >
+        <i class="fas fa-check-circle"></i>
+        Confirmar
+      </button>
+
+      <!-- Rechazar -->
+      <button
+        *ngIf="!esConfirmacion"
+        (click)="procesarRechazo()"
+        [disabled]="!textoRespuesta.trim() || excedeLimite"
+        class="flex-1 bg-red-600 text-white py-3 px-4 rounded-xl font-medium hover:bg-red-700 active:bg-red-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+      >
+        <i class="fas fa-times-circle"></i>
+        Rechazar
+      </button>
+
+      <!-- Cancelar -->
+      <button
+        (click)="cerrarModalOtro()"
+        class="flex-1 bg-gray-200 text-gray-800 py-3 px-4 rounded-xl font-medium hover:bg-gray-300 active:bg-gray-400 transition-colors shadow-sm flex items-center justify-center gap-2"
+      >
+        <i class="fas fa-ban"></i>
+        Cancelar
+      </button>
+    </div>
+  </div>
+</app-modals>
+
+<app-modals
+  [overflow]="'overflow-y-auto'"
+  [isVisible]="isModalObservacionesVisible"
+  [title]="'Observaciones del PQRS #' + (observacionesData?.pqrs?.id || '')"
+  (close)="isModalObservacionesVisible = false"
+  [showFooter]="false"
+  class="p-0"
+>
+  <div *ngIf="observacionesData" class="overflow-y-auto">
+    <div
+      *ngIf="observacionesData.total_observaciones === 0"
+      class="text-center py-16 text-gray-500"
+    >
+      <i class="fas fa-comment-slash text-4xl mb-3"></i>
+      <p>No hay observaciones registradas</p>
+    </div>
+
+    <div
+      *ngIf="observacionesData.total_observaciones > 0"
+      class="space-y-4 overflow-y-auto pr-2"
+    >
+      <p class="text-gray-700 text-sm whitespace-pre-line">
+        Total observaciones: {{ observacionesData?.total_observaciones }}
+      </p>
+
+      <div
+        *ngFor="let obs of observacionesData.observaciones"
+        class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 shadow-sm"
+      >
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <p class="font-medium text-gray-800">{{ obs.usuario }}</p>
+            <p class="text-xs text-gray-500">{{ obs.fecha_formateada }}</p>
+          </div>
+          <span class="px-2 py-1 text-xs bg-red-100 text-red-900 rounded">
+            {{ obs.rol }}
+          </span>
+        </div>
+
+        <p class="text-gray-700 text-sm whitespace-pre-line">
+          {{ obs.observacion }}
+        </p>
+      </div>
+    </div>
+  </div>
+</app-modals>
+
+<!-- Modal para Finalizar PQRS con vista de archivos -->
+<app-modals
+  [overflow]="'overflow-y-auto'"
+  [isVisible]="isModalFinalizarVisible"
+  [title]="'Finalizar PQRS #' + (pqrsParaFinalizar?.data?.id || '')"
+  (close)="cerrarModalFinalizar()"
+  [showFooter]="false"
+  [maxWidth]="'max-w-4xl'"
+>
+  <div *ngIf="pqrsParaFinalizar?.data">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Columna izquierda: Información y archivos -->
+      <div class="space-y-4">
+        <!-- Información del PQRS -->
+        <div
+          class="bg-linear-to-br from-red-50 to-red-50 px-5 py-2 rounded-xl border border-red-200 shadow-sm"
+        >
+          <div class="flex items-center gap-2 mb-1">
+            <div
+              class="w-5 h-5 bg-red-600 rounded-lg flex items-center justify-center"
+            >
+              <i class="fas fa-info text-white text-[0.6rem]"></i>
+            </div>
+            <h3 class="text-base font-bold text-gray-900">
+              Información del PQRS
+            </h3>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex items-start gap-2">
+              <span class="font-semibold text-gray-700 min-w-25 text-sm"
+                >Solicitante:</span
+              >
+              <span class="text-gray-900 text-sm font-medium">{{
+                pqrsParaFinalizar.data.solicitante
+              }}</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="font-semibold text-gray-700 min-w-25 text-sm"
+                >Tipo:</span
+              >
+              <span class="text-gray-900 text-sm">{{
+                pqrsParaFinalizar.data.tipo
+              }}</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="font-semibold text-gray-700 min-w-25 text-sm"
+                >Descripción:</span
+              >
+              <span class="text-gray-900 text-sm">{{
+                pqrsParaFinalizar.data.subtipo
+              }}</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="font-semibold text-gray-700 min-w-25 text-sm"
+                >Estado actual:</span
+              >
+              <span
+                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800 border border-green-300"
+              >
+                {{ pqrsParaFinalizar.data.estado }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Acordeón de archivos -->
+        <div
+          class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden"
+        >
+          <div class="p-4 bg-gray-50 border-b border-gray-200">
+            <div class="flex items-center gap-2">
+              <i class="fas fa-folder text-gray-600"></i>
+              <h3 class="text-sm font-bold text-gray-900">Archivos adjuntos</h3>
+            </div>
+          </div>
+
+          <div>
+            <!-- ================= ARCHIVOS DEL CLIENTE ================= -->
+            <div class="border-b border-gray-200">
+              <!-- Header -->
+              <button
+                (click)="toggleAccordion('cliente')"
+                class="w-full flex justify-between items-center px-4 py-3.5 text-sm font-semibold text-gray-800 hover:bg-red-50 transition-colors duration-200 group"
+              >
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center group-hover:bg-red-200 transition-colors"
+                  >
+                    <i class="fas fa-folder-open text-red-600 text-sm"></i>
+                  </div>
+                  <span class="font-semibold">Archivos del cliente</span>
+                  <span
+                    class="text-xs bg-red-600 text-white px-2.5 py-1 rounded-full font-bold"
+                  >
+                    {{ archivosCliente.length }}
+                  </span>
+                </div>
+
+                <i
+                  class="fas fa-chevron-down transition-transform duration-300 text-gray-400"
+                  [class.rotate-180]="accordionOpen.cliente"
+                >
+                </i>
+              </button>
+
+              <!-- Contenido -->
+              <div
+                class="bg-gray-50 overflow-y-auto transition-all duration-300 ease-in-out"
+                [class.max-h-0]="!accordionOpen.cliente"
+                [class.max-h-50]="accordionOpen.cliente"
+                [class.px-4]="accordionOpen.cliente"
+                [class.pt-2]="accordionOpen.cliente"
+                [class.pb-4]="accordionOpen.cliente"
+              >
+                <div
+                  *ngFor="let archivo of archivosCliente"
+                  class="flex items-center justify-between p-3 rounded-lg border border-gray-200 bg-white hover:border-red-300 hover:cursor-default hover:shadow-sm transition-all duration-200 group"
+                >
+                  <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <!-- ICONO -->
+                    <div
+                      class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center shrink-0 group-hover:bg-red-50 transition-colors"
+                    >
+                      <i
+                        [class]="getIconClass(archivo.nombre_archivo)"
+                        class="text-[0.8rem]"
+                      ></i>
+                    </div>
+
+                    <!-- NOMBRE -->
+                    <span
+                      class="truncate text-gray-700 text-[0.8rem] font-medium"
+                    >
+                      {{ archivo.nombre_archivo }}
+                    </span>
+                  </div>
+
+                  <div class="flex gap-2 shrink-0 ml-2">
+                    <button
+                      (click)="
+                        descargarArchivo(
+                          archivo.ruta_archivo,
+                          archivo.nombre_archivo
+                        )
+                      "
+                      class="w-8 h-8 flex items-center justify-center text-red-600 hover:bg-red-100 rounded-lg transition-colors"
+                      title="Descargar"
+                    >
+                      <i class="fas fa-download text-sm"></i>
+                    </button>
+
+                    <button
+                      *ngIf="
+                        determinarTipoArchivo(archivo.nombre_archivo) ===
+                        'imagen'
+                      "
+                      (click)="abrirImagenGrande(archivo.ruta_archivo)"
+                      class="w-8 h-8 flex items-center justify-center text-yellow-600 hover:bg-indigo-100 rounded-lg transition-colors"
+                      title="Ver imagen"
+                    >
+                      <i class="fas fa-eye text-sm"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  *ngIf="archivosCliente.length === 0"
+                  class="text-center py-8"
+                >
+                  <i class="fas fa-folder-open text-gray-300 text-3xl mb-2"></i>
+                  <p class="text-gray-400 text-sm font-medium">
+                    No hay archivos del cliente
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- ================= ARCHIVOS ADJUNTOS ================= -->
+            <div>
+              <!-- Header -->
+              <button
+                (click)="toggleAccordion('adjuntos')"
+                class="w-full flex justify-between items-center px-4 py-3.5 text-sm font-semibold text-gray-800 hover:bg-gray-100 transition-colors duration-200 group"
+              >
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center group-hover:bg-gray-200 transition-colors"
+                  >
+                    <i class="fas fa-paperclip text-gray-600 text-sm"></i>
+                  </div>
+                  <span class="font-semibold"
+                    >Archivos adjuntos(Responsable)</span
+                  >
+                  <span
+                    class="text-xs bg-gray-600 text-white px-2.5 py-1 rounded-full font-bold"
+                  >
+                    {{ archivosAdjuntos.length }}
+                  </span>
+                </div>
+
+                <i
+                  class="fas fa-chevron-down transition-transform duration-300 text-gray-400"
+                  [class.rotate-180]="accordionOpen.adjuntos"
+                >
+                </i>
+              </button>
+
+              <!-- Contenido -->
+              <div
+                class="bg-gray-50 overflow-y-auto transition-all duration-300 ease-in-out"
+                [class.max-h-0]="!accordionOpen.adjuntos"
+                [class.max-h-50]="accordionOpen.adjuntos"
+                [class.px-4]="accordionOpen.adjuntos"
+                [class.pt-2]="accordionOpen.adjuntos"
+                [class.pb-4]="accordionOpen.adjuntos"
+              >
+                <div
+                  *ngFor="let archivo of archivosAdjuntos"
+                  class="flex items-center justify-between p-3 rounded-lg border border-gray-200 bg-white hover:border-gray-300 hover:cursor-default hover:shadow-sm transition-all duration-200 group"
+                >
+                  <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <!-- ICONO -->
+                    <div
+                      class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center shrink-0 group-hover:bg-gray-200 transition-colors"
+                    >
+                      <i
+                        [class]="getIconClass(archivo.nombre_archivo)"
+                        class="text-[0.8rem]"
+                      ></i>
+                    </div>
+
+                    <!-- NOMBRE -->
+                    <span
+                      class="truncate text-gray-700 text-[0.8rem] font-medium"
+                    >
+                      {{ archivo.nombre_archivo }}
+                    </span>
+                  </div>
+
+                  <div class="flex gap-2 shrink-0 ml-2">
+                    <button
+                      (click)="
+                        descargarArchivo(
+                          archivo.ruta_archivo,
+                          archivo.nombre_archivo
+                        )
+                      "
+                      class="w-8 h-8 flex items-center justify-center text-red-600 hover:bg-red-100 rounded-lg transition-colors"
+                      title="Descargar"
+                    >
+                      <i class="fas fa-download text-sm"></i>
+                    </button>
+
+                    <button
+                      *ngIf="
+                        determinarTipoArchivo(archivo.nombre_archivo) ===
+                        'imagen'
+                      "
+                      (click)="abrirImagenGrande(archivo.ruta_archivo)"
+                      class="w-8 h-8 flex items-center justify-center text-yellow-600 hover:bg-indigo-100 rounded-lg transition-colors"
+                      title="Ver imagen"
+                    >
+                      <i class="fas fa-eye text-sm"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  *ngIf="archivosAdjuntos.length === 0"
+                  class="text-center py-8"
+                >
+                  <i class="fas fa-paperclip text-gray-300 text-3xl mb-2"></i>
+                  <p class="text-gray-400 text-sm font-medium">
+                    No hay archivos adjuntos
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna derecha: Mensaje para el cliente -->
+      <div class="flex flex-col">
+        <div
+          class="bg-linear-to-br from-green-50 to-green-50 p-5 rounded-xl border border-green-200 shadow-sm flex flex-col"
+        >
+          <div class="flex items-center gap-2 mb-1">
+            <div
+              class="w-5 h-5 bg-indigo-600 rounded-lg flex items-center justify-center"
+            >
+              <i class="fas fa-envelope text-white text-[0.5rem]"></i>
+            </div>
+            <h3 class="text-base font-bold text-gray-900">
+              Mensaje para el cliente
+            </h3>
+          </div>
+
+          <div class="flex flex-col">
+            <textarea
+              [(ngModel)]="mensajeFinalizacion"
+              rows="12"
+              class="w-full p-2 border border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 text-sm resize-none transition-all duration-200 bg-white"
+              placeholder="Escriba el mensaje que se enviará al cliente..."
+              maxlength="600"
+            >
+            </textarea>
+
+            <div class="flex items-center justify-between">
+              <p class="text-xs text-gray-600 flex items-center gap-1">
+                <i class="fas fa-info-circle"></i>
+                <span>Se enviará por correo electrónico</span>
+              </p>
+              <p class="text-xs text-gray-500 font-mono">
+                {{ mensajeFinalizacion.length }}/600
+              </p>
+            </div>
+          </div>
+
+          <!-- Botones de acción -->
+          <div class="pt-2 border-t border-indigo-200 mt-2">
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                (click)="cerrarModalFinalizar()"
+                class="px-4 py-3 bg-white border-2 border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 hover:border-gray-400 text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2"
+              >
+                <i class="fas fa-times"></i>
+                <span>Cancelar</span>
+              </button>
+              <button
+                (click)="procesarFinalizacion()"
+                [disabled]="!mensajeFinalizacion.trim()"
+                class="px-4 py-3 bg-linear-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg disabled:shadow-none"
+              >
+                <i class="fas fa-paper-plane"></i>
+                <span>Finalizar y enviar</span>
+              </button>
+            </div>
+            <div class="mt-1">
+              <p
+                class="text-xs text-amber-800 flex items-center justify-center gap-2"
+              >
+                <i class="fas fa-exclamation-triangle"></i>
+                <span
+                  >Al enviar, el PQRS cambiará a estado
+                  <strong>"FINALIZADO"</strong> y se notificará al cliente,
+                  luego de notificarle no se podra modificar por ningun
+                  area</span
+                >
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</app-modals>
+
+<app-modals
+  [overflow]="'overflow-y-auto'"
+  [isVisible]="isModalCorreccionVisible"
+  [title]="'Enviar a corrección - PQRS #' + (pqrsParaCorregir?.data?.id || '')"
+  (close)="cerrarModalCorreccion()"
+  [showFooter]="false"
+>
+  <div *ngIf="pqrsParaCorregir?.data" class="px-2">
+    <!-- Información del PQRS -->
+    <!-- <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6">
+      <h3 class="text-sm font-semibold text-gray-800 mb-3">Información del PQRS</h3>
+      <div class="space-y-2">
+        <p class="text-sm">
+          <span class="font-medium text-gray-700">Solicitante:</span>
+          <span class="text-gray-900 ml-2">{{ pqrsParaCorregir.data.solicitante }}</span>
+        </p>
+        <p class="text-sm">
+          <span class="font-medium text-gray-700">Tipo:</span>
+          <span class="text-gray-900 ml-2">{{ pqrsParaCorregir.data.tipo }}</span>
+        </p>
+        <p class="text-sm">
+          <span class="font-medium text-gray-700">Estado actual:</span>
+          <span class="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+            {{ pqrsParaCorregir.data.estado }}
+          </span>
+        </p>
+      </div>
+    </div> -->
+
+    <!-- Observación de corrección -->
+    <div class="mb-2">
+      <label class="block text-sm font-semibold text-gray-800 mb-3">
+        <span class="text-red-600">*</span> Observación de corrección
+        (Obligatoria)
+      </label>
+
+      <div class="mb-2">
+        <textarea
+          [(ngModel)]="observacionCorreccion"
+          (input)="validarObservacionCorreccion()"
+          maxlength="150"
+          rows="6"
+          class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-200 text-sm resize-none"
+          placeholder="Describa detalladamente qué aspectos deben ser corregidos..."
+        >
+        </textarea>
+
+        <!-- Agregar contador de caracteres -->
+        <div class="flex justify-between mt-1 text-xs">
+          <span
+            [ngClass]="{
+              'text-red-600 font-semibold': excedeLimiteObservacion,
+              'text-gray-500': !excedeLimiteObservacion,
+            }"
+          >
+            {{ observacionCorreccion.length }}/150
+          </span>
+        </div>
+
+        <p *ngIf="excedeLimiteObservacion" class="mt-1 text-xs text-red-600">
+          Máximo 150 caracteres permitidos.
+        </p>
+        <div class="flex justify-between mt-2">
+          <p class="text-xs text-gray-500">
+            La observación quedará registrada en el sistema y se le mostrara a
+            las areas permitidas
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-2">
+        <div class="flex items-start gap-3">
+          <i
+            class="fas fa-exclamation-triangle text-amber-500 text-lg mt-0.5"
+          ></i>
+          <div>
+            <p class="text-sm font-medium text-amber-800 mb-1">
+              ¿Qué sucede al enviar a corrección?
+            </p>
+            <ul class="text-xs text-amber-700 space-y-1 list-disc list-inside">
+              <li>
+                El estado cambiará a <span class="font-bold">"CORRECCIÓN"</span>
+              </li>
+              <li>
+                El área responsable deberá corregir según sus observaciones
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="flex gap-3 pt-4 border-t border-gray-200">
+      <button
+        (click)="cerrarModalCorreccion()"
+        class="flex-1 bg-gray-200 text-gray-700 py-2.5 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium"
+      >
+        Cancelar
+      </button>
+
+      <button
+        (click)="enviarCorreccion()"
+        [disabled]="!observacionCorreccion.trim() || excedeLimiteObservacion"
+        class="flex-1 bg-amber-600 text-white py-2.5 rounded-lg hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium flex items-center justify-center gap-2"
+      >
+        <i class="fa-solid fa-arrow-rotate-left"></i>
+        Enviar a corrección
+      </button>
+    </div>
+  </div>
+</app-modals>
+
+<!-- MODAL IMAGEN GRANDE -->
+<app-modals
+  [overflow]="'overflow-y-auto'"
+  [isVisible]="isImagePreviewOpen"
+  [showFooter]="false"
+  [title]="'Vista previa de imagen'"
+  (close)="cerrarImagenGrande()"
+>
+  <div class="flex items-center justify-center p-4 md:p-6">
+    <img
+      *ngIf="imagenPreviewUrl"
+      [src]="imagenPreviewUrl"
+      class="max-h-80 max-w-80 rounded-2xl shadow-2xl object-contain"
+    />
+  </div>
+</app-modals>
